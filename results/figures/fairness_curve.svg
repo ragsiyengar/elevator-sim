@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" aria-label="Fairness vs Efficiency Trade-Off (Up-Peak, dwell=1)">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1f2937; }
+  .title { font-size: 16px; font-weight: 700; }
+  .subtitle { font-size: 11px; fill: #6b7280; }
+  .axis-label { font-size: 12px; font-weight: 600; fill: #374151; }
+  .tick { font-size: 10px; fill: #4b5563; }
+  .legend { font-size: 11px; fill: #1f2937; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; }
+  .axis { stroke: #9ca3af; stroke-width: 1.2; }
+</style>
+<rect width="860" height="420" fill="#ffffff" rx="6"/>
+<text x="64" y="28" class="title">Fairness vs Efficiency Trade-Off (Up-Peak, dwell=1)</text>
+<text x="64" y="44" class="subtitle">MarginalCostScheduler: wait-time metrics across fairness exponent alpha</text>
+<line x1="64" y1="364.0" x2="710" y2="364.0" class="grid"/>
+<text x="56" y="368.0" text-anchor="end" class="tick">0</text>
+<line x1="64" y1="297.2" x2="710" y2="297.2" class="grid"/>
+<text x="56" y="301.2" text-anchor="end" class="tick">20</text>
+<line x1="64" y1="230.4" x2="710" y2="230.4" class="grid"/>
+<text x="56" y="234.4" text-anchor="end" class="tick">40</text>
+<line x1="64" y1="163.6" x2="710" y2="163.6" class="grid"/>
+<text x="56" y="167.6" text-anchor="end" class="tick">60</text>
+<line x1="64" y1="96.8" x2="710" y2="96.8" class="grid"/>
+<text x="56" y="100.8" text-anchor="end" class="tick">80</text>
+<line x1="64.0" y1="56" x2="64.0" y2="364" class="grid"/>
+<text x="64.0" y="382" text-anchor="middle" class="tick">alpha=1</text>
+<line x1="225.5" y1="56" x2="225.5" y2="364" class="grid"/>
+<text x="225.5" y="382" text-anchor="middle" class="tick">alpha=1.25</text>
+<line x1="387.0" y1="56" x2="387.0" y2="364" class="grid"/>
+<text x="387.0" y="382" text-anchor="middle" class="tick">alpha=1.5</text>
+<line x1="548.5" y1="56" x2="548.5" y2="364" class="grid"/>
+<text x="548.5" y="382" text-anchor="middle" class="tick">alpha=2</text>
+<line x1="710.0" y1="56" x2="710.0" y2="364" class="grid"/>
+<text x="710.0" y="382" text-anchor="middle" class="tick">alpha=3</text>
+<line x1="64" y1="56" x2="64" y2="364" class="axis"/>
+<line x1="64" y1="364" x2="710" y2="364" class="axis"/>
+<text x="387.0" y="408" text-anchor="middle" class="axis-label">Fairness Exponent (alpha)</text>
+<text x="18" y="210.0" text-anchor="middle" class="axis-label" transform="rotate(-90 18 210.0)">Wait Time (ticks)</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="64.0,263.5 225.5,264.2 387.0,264.2 548.5,262.0 710.0,273.0"/>
+<circle cx="64.0" cy="263.5" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="64.0" y="255.5" text-anchor="middle" class="tick">30.1</text>
+<circle cx="225.5" cy="264.2" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="225.5" y="256.2" text-anchor="middle" class="tick">29.9</text>
+<circle cx="387.0" cy="264.2" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="387.0" y="256.2" text-anchor="middle" class="tick">29.9</text>
+<circle cx="548.5" cy="262.0" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="548.5" y="254.0" text-anchor="middle" class="tick">30.6</text>
+<circle cx="710.0" cy="273.0" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="710.0" y="265.0" text-anchor="middle" class="tick">27.2</text>
+<line x1="728" y1="72" x2="748" y2="72" stroke="#2563eb" stroke-width="2.5"/>
+<text x="754" y="76" class="legend">Mean wait</text>
+<polyline fill="none" stroke="#d97706" stroke-width="2.5" points="64.0,182.5 225.5,176.9 387.0,183.6 548.5,179.2 710.0,190.3"/>
+<circle cx="64.0" cy="182.5" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="64.0" y="174.5" text-anchor="middle" class="tick">54.4</text>
+<circle cx="225.5" cy="176.9" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="225.5" y="168.9" text-anchor="middle" class="tick">56.0</text>
+<circle cx="387.0" cy="183.6" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="387.0" y="175.6" text-anchor="middle" class="tick">54.0</text>
+<circle cx="548.5" cy="179.2" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="548.5" y="171.2" text-anchor="middle" class="tick">55.3</text>
+<circle cx="710.0" cy="190.3" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="710.0" y="182.3" text-anchor="middle" class="tick">52.0</text>
+<line x1="728" y1="96" x2="748" y2="96" stroke="#d97706" stroke-width="2.5"/>
+<text x="754" y="100" class="legend">p95 wait</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="64.0,120.2 225.5,107.9 387.0,134.6 548.5,96.8 710.0,89.0"/>
+<circle cx="64.0" cy="120.2" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="64.0" y="112.2" text-anchor="middle" class="tick">73.0</text>
+<circle cx="225.5" cy="107.9" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="225.5" y="99.9" text-anchor="middle" class="tick">76.7</text>
+<circle cx="387.0" cy="134.6" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="387.0" y="126.6" text-anchor="middle" class="tick">68.7</text>
+<circle cx="548.5" cy="96.8" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="548.5" y="88.8" text-anchor="middle" class="tick">80.0</text>
+<circle cx="710.0" cy="89.0" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="710.0" y="81.0" text-anchor="middle" class="tick">82.3</text>
+<line x1="728" y1="120" x2="748" y2="120" stroke="#dc2626" stroke-width="2.5"/>
+<text x="754" y="124" class="legend">Max wait</text>
+</svg>

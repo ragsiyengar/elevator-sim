@@ -1,0 +1,7 @@
+{
+  "name": "one_car_down",
+  "description": "E0 breaks down mid-rush for 150 ticks; riders stay stuck until repair while waiting passengers are reassigned.",
+  "events": [
+    {"type": "breakdown", "car": 0, "start": 200, "end": 350}
+  ]
+}

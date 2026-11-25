@@ -1,0 +1,11 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Default run scratch output (keep committed results/!)
+output/

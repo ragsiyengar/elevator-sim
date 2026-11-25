@@ -1,0 +1,22 @@
+[project]
+name = "elevator-sim"
+version = "0.1.0"
+description = "Discrete-time destination-dispatch elevator simulator"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+elevator-sim = "elevator_sim:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

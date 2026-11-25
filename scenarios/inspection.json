@@ -1,0 +1,7 @@
+{
+  "name": "inspection",
+  "description": "Planned maintenance on E1: stops accepting new assignments at t=200, drains onboard riders, then parks until t=350.",
+  "events": [
+    {"type": "inspection", "car": 1, "start": 200, "end": 350}
+  ]
+}

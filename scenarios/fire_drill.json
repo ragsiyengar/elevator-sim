@@ -1,0 +1,7 @@
+{
+  "name": "fire_drill",
+  "description": "ASME A17.1-modeled Phase I fire recall at t=250: all cars return nonstop to lobby (floor 1), evacuate riders, and resume at t=330.",
+  "events": [
+    {"type": "fire", "start": 250, "end": 330, "recall_floor": 1}
+  ]
+}
