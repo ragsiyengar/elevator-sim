@@ -5,8 +5,6 @@ active floor stops using Python's stdlib `heapq` and reference-counted floor
 entries (lazy deletion), avoiding external dependencies such as `sortedcontainers`.
 """
 
-from __future__ import annotations
-
 import heapq
 
 

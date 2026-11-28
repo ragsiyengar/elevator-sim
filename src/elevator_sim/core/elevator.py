@@ -15,13 +15,11 @@ passengers are bucketed by floor (`_riders_by_dest`, `_assigned_by_source`) so p
 servicing avoids scanning unrelated riders or waiters.
 """
 
-from __future__ import annotations
-
 import heapq
 from typing import Iterable
 
-from .models import CarMode, Direction, DoorState, EventKind, Passenger
-from .schedule import StopSchedule
+from elevator_sim.core.models import CarMode, Direction, DoorState, EventKind, Passenger
+from elevator_sim.core.schedule import StopSchedule
 
 Event = tuple[EventKind, Passenger]
 _WaiterEntry = tuple[int, str, int, Passenger]

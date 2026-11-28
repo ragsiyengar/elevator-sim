@@ -12,16 +12,14 @@ The position logged at time t, where the car is when the events of tick t occurs
 and a passenger who boards at t and gets off d floors away arrives at t + d (plus any door dwell time).
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from typing import Callable, Iterable, Sequence
 
-from .elevator import Elevator
-from .models import EventKind, Passenger, Request
-from .requests_io import InvalidRequestError, RequestFeed, validate_requests
-from ..schedulers import make_scheduler
-from ..schedulers.base import Scheduler
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.models import EventKind, Passenger, Request
+from elevator_sim.core.requests_io import InvalidRequestError, RequestFeed, validate_requests
+from elevator_sim.schedulers import make_scheduler
+from elevator_sim.schedulers.base import Scheduler
 
 Hook = Callable[["Simulation", int], None]
 

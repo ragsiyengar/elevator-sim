@@ -1,13 +1,11 @@
 """Loading, validating and releasing requests."""
 
-from __future__ import annotations
-
 import csv
 from collections import deque
 from pathlib import Path
 from typing import Iterable
 
-from .models import Request
+from elevator_sim.core.models import Request
 
 REQUIRED_COLUMNS = ("time", "id", "source", "dest")
 

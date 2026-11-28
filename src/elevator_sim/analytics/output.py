@@ -1,13 +1,11 @@
 """Write the run's outputs to disk."""
 
-from __future__ import annotations
-
 import csv
 import json
 from pathlib import Path
 
-from ..core.simulation import Simulation
-from .stats import format_summary, summarize
+from elevator_sim.core.simulation import Simulation
+from elevator_sim.analytics.stats import format_summary, summarize
 
 
 def write_positions(sim: Simulation, path: Path) -> None:

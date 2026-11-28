@@ -15,8 +15,6 @@ Concurrency model (Multi-Producer, Single-Consumer / Single-Writer):
     resolving each caller's `Future[Assignment]` once a car is assigned.
 """
 
-from __future__ import annotations
-
 import threading
 from collections import deque
 from concurrent.futures import Future
@@ -24,10 +22,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Iterable, Sequence
 
-from ..core.elevator import Elevator
-from ..core.models import Request
-from ..core.simulation import Simulation
-from ..safety import SafetyMonitor
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.models import Request
+from elevator_sim.core.simulation import Simulation
+from elevator_sim.safety import SafetyMonitor
 
 
 class RejectionReason(StrEnum):

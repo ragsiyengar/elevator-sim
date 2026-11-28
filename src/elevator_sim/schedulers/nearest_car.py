@@ -9,13 +9,11 @@ The estimate is direction-aware (the classic "figure of suitability" idea):
 Ties go to the less busy car, then the lower car id.
 """
 
-from __future__ import annotations
-
 from typing import Sequence
 
-from ..core.elevator import Elevator
-from ..core.models import Direction, Passenger
-from .base import Scheduler
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.models import Direction, Passenger
+from elevator_sim.schedulers.base import Scheduler
 
 
 def pickup_eta(car: Elevator, p: Passenger) -> int:

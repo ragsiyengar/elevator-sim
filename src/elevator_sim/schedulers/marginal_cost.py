@@ -14,14 +14,12 @@ avoids delaying passengers who have already waited long. Ride time stays linear,
 long trips are not favored just for being long.
 """
 
-from __future__ import annotations
-
 import math
 from typing import Sequence
 
-from ..core.elevator import Elevator
-from ..core.models import CarMode, DoorState, Passenger
-from .base import Scheduler
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.models import CarMode, DoorState, Passenger
+from elevator_sim.schedulers.base import Scheduler
 
 
 def _rollout(

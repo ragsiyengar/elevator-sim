@@ -1,19 +1,17 @@
 """Reproducible experiment suite comparing schedulers, express banks, fairness, and safety scenarios."""
 
-from __future__ import annotations
-
 import csv
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Sequence
 
-from ..core.express import build_elevators
-from ..core.simulation import SimConfig, Simulation
-from ..safety import SafetyMonitor, ScenarioEvent, ScenarioRunner
-from ..schedulers import MarginalCostScheduler, make_scheduler
-from .stats import summarize
-from .traffic import TRAFFIC_PATTERNS, generate_requests
-from .viz import (
+from elevator_sim.core.express import build_elevators
+from elevator_sim.core.simulation import SimConfig, Simulation
+from elevator_sim.safety import SafetyMonitor, ScenarioEvent, ScenarioRunner
+from elevator_sim.schedulers import MarginalCostScheduler, make_scheduler
+from elevator_sim.analytics.stats import summarize
+from elevator_sim.analytics.traffic import TRAFFIC_PATTERNS, generate_requests
+from elevator_sim.analytics.viz import (
     plot_fairness_curve,
     plot_pattern_comparison,
     plot_space_time,

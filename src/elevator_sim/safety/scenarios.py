@@ -9,8 +9,6 @@ After any outage starts, checks whether every floor still has at least one NORMA
 car serving it; if not, logs a `no_service` coverage alarm (modeled on NYC DOB rules).
 """
 
-from __future__ import annotations
-
 import json
 from collections import Counter
 from dataclasses import dataclass
@@ -18,11 +16,11 @@ from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Sequence
 
-from ..core.models import CarMode, EventKind
+from elevator_sim.core.models import CarMode, EventKind
 
 if TYPE_CHECKING:
-    from ..core.elevator import Elevator
-    from ..core.simulation import Simulation
+    from elevator_sim.core.elevator import Elevator
+    from elevator_sim.core.simulation import Simulation
 
 
 class ScenarioType(StrEnum):
@@ -118,7 +116,7 @@ class ScenarioRunner:
         return len(waiting)
 
     def _check_coverage(self, sim: "Simulation", t: int) -> None:
-        from ..core.simulation import LogEvent
+        from elevator_sim.core.simulation import LogEvent
 
         normal_cars = [c for c in sim.elevators if c.mode is CarMode.NORMAL]
         uncovered = [
@@ -134,7 +132,7 @@ class ScenarioRunner:
             sim.events.append(LogEvent(t, EventKind.NO_SERVICE, detail=detail))
 
     def _check_fire_recall_complete(self, sim: "Simulation", t: int) -> None:
-        from ..core.simulation import LogEvent
+        from elevator_sim.core.simulation import LogEvent
 
         if not self._fire_active or self._fire_recall_completed:
             return
@@ -155,7 +153,7 @@ class ScenarioRunner:
             )
 
     def __call__(self, sim: "Simulation", t: int) -> None:
-        from ..core.simulation import LogEvent
+        from elevator_sim.core.simulation import LogEvent
 
         # Check whether an active fire recall finished on the prior tick.
         self._check_fire_recall_complete(sim, t)

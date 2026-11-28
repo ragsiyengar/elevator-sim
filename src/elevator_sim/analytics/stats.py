@@ -1,11 +1,9 @@
 """Summary statistics and plain-language observations for a finished run."""
 
-from __future__ import annotations
-
 import math
 from typing import Any, Sequence
 
-from ..core.simulation import Simulation
+from elevator_sim.core.simulation import Simulation
 
 
 def percentile(values: Sequence[float], q: float) -> float:

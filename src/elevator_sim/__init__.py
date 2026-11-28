@@ -1,7 +1,7 @@
 """Destination-dispatch elevator simulator."""
 
-from .analytics import TRAFFIC_PATTERNS, generate_requests
-from .core import (
+from elevator_sim.analytics import TRAFFIC_PATTERNS, generate_requests
+from elevator_sim.core import (
     CarMode,
     Direction,
     DoorState,
@@ -18,7 +18,7 @@ from .core import (
     parse_express_specs,
     simulate,
 )
-from .realtime import (
+from elevator_sim.realtime import (
     Assignment,
     LiveInputHandler,
     LiveRunner,
@@ -27,7 +27,7 @@ from .realtime import (
     SubmissionResult,
     TickSnapshot,
 )
-from .safety import (
+from elevator_sim.safety import (
     SafetyMonitor,
     SafetyViolation,
     ScenarioEvent,
@@ -35,7 +35,7 @@ from .safety import (
     ScenarioType,
     load_scenario,
 )
-from .schedulers import (
+from elevator_sim.schedulers import (
     SCHEDULERS,
     MarginalCostScheduler,
     NearestCarScheduler,
@@ -48,7 +48,7 @@ from .schedulers import (
 
 
 def main() -> None:
-    from .cli import main as cli_main
+    from elevator_sim.cli import main as cli_main
 
     raise SystemExit(cli_main())
 

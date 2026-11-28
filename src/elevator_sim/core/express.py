@@ -7,12 +7,10 @@ Multiple specs can be passed via repeated `--express` flags or separated by `;`:
 Cars not named in any spec serve all floors (`served_floors = None`).
 """
 
-from __future__ import annotations
-
 from typing import Sequence
 
-from .elevator import Elevator
-from .simulation import SimConfig
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.simulation import SimConfig
 
 
 def _parse_car_id(token: str, num_elevators: int) -> int:
