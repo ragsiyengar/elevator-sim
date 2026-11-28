@@ -17,7 +17,7 @@ import math
 from typing import Sequence
 
 from ..elevator import Elevator
-from ..models import CarMode, Passenger
+from ..models import CarMode, DoorState, Passenger
 from .base import Scheduler
 
 
@@ -31,28 +31,27 @@ def simulate_car(
 ) -> dict[str, int]:
     """Pure, side-effect-free single-car rollout from tick `t` until idle.
 
-    Clones `car` (and its passengers) and advances it one tick at a time using
-    `Elevator.step`, returning `{passenger_id: arrival_time}` for every passenger
-    present on the car (including `extra_passenger` if provided).
+    Clones `car` (and its passengers) and advances it to idle using event-jumping
+    between stops when doors are closed, returning `{passenger_id: arrival_time}` for
+    every passenger present on the car (including `extra_passenger` if provided).
     """
+    if car.mode is CarMode.OUT_OF_SERVICE:
+        raise RuntimeError(f"cannot roll out out-of-service car {car.name}")
+
     sim_car = car.clone()
     if extra_passenger is not None:
-        sim_car.assigned.append(extra_passenger.clone())
+        sim_car.assign(extra_passenger.clone())
 
-    tracked = list(sim_car.riders) + list(sim_car.assigned)
+    tracked = sim_car.riders + sim_car.assigned
     if not tracked:
         return {}
 
-    if sim_car.mode is CarMode.OUT_OF_SERVICE:
-        raise RuntimeError(f"cannot roll out out-of-service car {sim_car.name}")
-
     if max_ticks is None:
         floors = [sim_car.floor]
-        for p in sim_car.riders:
+        for p in tracked:
             floors.append(p.dest)
-        for p in sim_car.assigned:
-            floors.append(p.source)
-            floors.append(p.dest)
+            if p.board_time is None:
+                floors.append(p.source)
         span = max(floors) - min(floors)
         max_ticks = max(1_000, 4 * (span + dwell_time + 1) * (len(tracked) + 2))
 
@@ -63,6 +62,29 @@ def simulate_car(
             raise RuntimeError(
                 f"simulate_car rollout for {sim_car.name} exceeded {max_ticks} ticks starting at t={t}"
             )
+        if (
+            sim_car.mode is CarMode.NORMAL
+            and sim_car.dwell_remaining == 0
+            and not sim_car._schedule.has_floor(sim_car.floor)
+        ):
+            sim_car._update_direction()
+            target = sim_car.next_stop(sim_car.direction)
+            if target is not None:
+                dist = abs(target - sim_car.floor)
+                if cur_t + dist > limit:
+                    raise RuntimeError(
+                        f"simulate_car rollout for {sim_car.name} exceeded {max_ticks} ticks starting at t={t}"
+                    )
+                sim_car.floor = target
+                sim_car._schedule.move_to(target)
+                sim_car._stopped_here = False
+                sim_car.door_state = DoorState.CLOSED
+                sim_car._denied_ids.clear()
+                sim_car.floors_travelled += dist
+                sim_car.ticks_moving += dist
+                cur_t += dist
+                continue
+
         sim_car.step(cur_t, dwell_time)
         cur_t += 1
 
@@ -112,7 +134,7 @@ class MarginalCostScheduler(Scheduler):
         cached = self._base_cache.get(key)
         if cached is not None:
             return cached
-        current = list(car.riders) + list(car.assigned)
+        current = car.riders + car.assigned
         finish = simulate_car(car, t, dwell_time=dwell_time)
         cost = self._car_cost(finish, current)
         self._base_cache[key] = cost
@@ -130,11 +152,11 @@ class MarginalCostScheduler(Scheduler):
         for car in cars:
             base_cost = self._base_cost(car, t, dwell_time)
             finish_with = simulate_car(car, t, dwell_time=dwell_time, extra_passenger=passenger)
-            all_passengers = list(car.riders) + list(car.assigned) + [passenger]
+            all_passengers = car.riders + car.assigned + [passenger]
             new_cost = self._car_cost(finish_with, all_passengers)
             marginal_cost = new_cost - base_cost
 
-            key = (marginal_cost, len(car.riders) + len(car.assigned), car.id)
+            key = (marginal_cost, car.load + car.assigned_count, car.id)
             if best_key is None or key < best_key:
                 best_key = key
                 best_car = car

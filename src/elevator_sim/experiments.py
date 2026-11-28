@@ -168,10 +168,11 @@ def run_comparison(
                         )
                     )
                     if pattern == "up_peak" and dwell == max(dwells):
-                        up_peak_waits[summary["scheduler"]].extend(
-                            p.wait_time for p in sim.passengers.values()
-                            if p.delivered and p.wait_time is not None
-                        )
+                        waits = up_peak_waits[summary["scheduler"]]
+                        for p in sim.passengers.values():
+                            wt = p.wait_time
+                            if p.delivered and wt is not None:
+                                waits.append(wt)
 
     _write_csv(main_rows, out / "comparison.csv")
     main_agg = _aggregate(main_rows, ("pattern", "dwell", "scheduler"))

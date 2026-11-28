@@ -5,12 +5,13 @@ NYC DOB out-of-service coverage alarms) for simulation realism, not regulatory c
 """
 
 from .monitor import SafetyMonitor, SafetyViolation
-from .scenarios import ScenarioEvent, ScenarioRunner, load_scenario
+from .scenarios import ScenarioEvent, ScenarioRunner, ScenarioType, load_scenario
 
 __all__ = [
     "SafetyMonitor",
     "SafetyViolation",
     "ScenarioEvent",
     "ScenarioRunner",
+    "ScenarioType",
     "load_scenario",
 ]

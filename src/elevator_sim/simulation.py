@@ -8,9 +8,8 @@ Order of events inside tick t:
   5. each car alights/boards at its floor, then moves one floor (or holds)
   6. post-tick observers run (e.g. the safety monitor)
 
-So the position logged at time t is where the car is when the events of tick t happen,
-and a passenger who boards at t and gets off d floors away arrives at t + d
-(plus any door dwell time).
+The position logged at time t, where the car is when the events of tick t occurs,
+and a passenger who boards at t and gets off d floors away arrives at t + d (plus any door dwell time).
 """
 
 from __future__ import annotations
@@ -19,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Iterable, Sequence
 
 from .elevator import Elevator
-from .models import Passenger, Request
+from .models import EventKind, Passenger, Request
 from .requests_io import InvalidRequestError, RequestFeed, validate_requests
 from .schedulers import make_scheduler
 from .schedulers.base import Scheduler
@@ -56,7 +55,7 @@ class SimConfig:
 @dataclass
 class LogEvent:
     time: int
-    kind: str  # request | assign | board | alight (safety events added later)
+    kind: EventKind | str  # request | assign | board | alight (safety events added later)
     passenger: str | None = None
     car: int | None = None
     floor: int | None = None
@@ -115,7 +114,7 @@ class Simulation:
             p = Passenger.from_request(r)
             self.passengers[p.id] = p
             self.unassigned.append(p)
-            self.events.append(LogEvent(t, "request", p.id, floor=p.source, detail=f"to {p.dest}"))
+            self.events.append(LogEvent(t, EventKind.REQUEST, p.id, floor=p.source, detail=f"to {p.dest}"))
 
         self._assign_pending(t)
         self.position_log.append([car.floor for car in self.elevators])
@@ -139,12 +138,12 @@ class Simulation:
             car = self.scheduler.assign(p, cars, t)
             if car not in cars:
                 raise RuntimeError(f"{self.scheduler.name} returned an ineligible car for {p.id}")
-            car.assigned.append(p)
+            car.assign(p)
             if p.car_id is not None:
                 p.reassignments += 1
             p.car_id = car.id
             p.assign_time = t
-            self.events.append(LogEvent(t, "assign", p.id, car.id, p.source))
+            self.events.append(LogEvent(t, EventKind.ASSIGN, p.id, car.id, p.source))
         self.unassigned = still_waiting
 
     # ---- queries -------------------------------------------------------------

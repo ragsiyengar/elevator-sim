@@ -36,5 +36,5 @@ class NearestCarScheduler(Scheduler):
     def assign(self, passenger: Passenger, cars: Sequence[Elevator], t: int) -> Elevator:
         return min(
             cars,
-            key=lambda c: (pickup_eta(c, passenger), len(c.riders) + len(c.assigned), c.id),
+            key=lambda c: (pickup_eta(c, passenger), c.load + c.assigned_count, c.id),
         )

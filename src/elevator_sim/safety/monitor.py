@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..models import CarMode
+from ..models import CarMode, EventKind, PassengerState
 
 if TYPE_CHECKING:
     from ..simulation import Simulation
@@ -40,7 +40,7 @@ class SafetyMonitor:
         from ..simulation import LogEvent
 
         self.violations.append(message)
-        sim.events.append(LogEvent(t, "safety_violation", detail=message))
+        sim.events.append(LogEvent(t, EventKind.SAFETY_VIOLATION, detail=message))
         if self.strict:
             raise SafetyViolation(message)
 
@@ -81,7 +81,7 @@ class SafetyMonitor:
         for e in sim.events[self._event_cursor:]:
             if e.time != t:
                 continue
-            if e.kind in ("board", "alight", "evacuate"):
+            if e.kind in (EventKind.BOARD, EventKind.ALIGHT, EventKind.EVACUATE):
                 if e.car is None or e.passenger is None:
                     self._record_violation(sim, t, f"t={t}: malformed {e.kind} event")
                     continue
@@ -93,20 +93,20 @@ class SafetyMonitor:
                         f"t={t}: {e.kind} for {e.passenger} at floor {e.floor}, "
                         f"but {car.name} was at {before_by_id[e.car]}",
                     )
-                if e.kind == "board" and car.mode in (CarMode.OUT_OF_SERVICE, CarMode.FIRE_RECALL):
+                if e.kind == EventKind.BOARD and car.mode in (CarMode.OUT_OF_SERVICE, CarMode.FIRE_RECALL):
                     self._record_violation(
                         sim, t, f"t={t}: {e.passenger} boarded {car.name} while in {car.mode.value}"
                     )
                 p = sim.passengers[e.passenger]
-                if e.kind == "board" and e.floor != p.source:
+                if e.kind == EventKind.BOARD and e.floor != p.source:
                     self._record_violation(
                         sim, t, f"t={t}: {p.id} boarded at {e.floor} != source {p.source}"
                     )
-                elif e.kind == "alight" and e.floor != p.dest:
+                elif e.kind == EventKind.ALIGHT and e.floor != p.dest:
                     self._record_violation(
                         sim, t, f"t={t}: {p.id} alighted at {e.floor} != dest {p.dest}"
                     )
-                elif e.kind == "evacuate" and e.floor != car.recall_floor:
+                elif e.kind == EventKind.EVACUATE and e.floor != car.recall_floor:
                     self._record_violation(
                         sim,
                         t,
@@ -117,7 +117,7 @@ class SafetyMonitor:
         # 3. Starvation guard (once per passenger).
         if self.max_wait is not None:
             for p in sim.passengers.values():
-                if p.id in self._alarmed or p.board_time is not None or p.evacuated:
+                if p.id in self._alarmed or p.state not in (PassengerState.WAITING, PassengerState.ASSIGNED):
                     continue
                 waited = t - p.request_time
                 if waited > self.max_wait:
@@ -126,7 +126,7 @@ class SafetyMonitor:
                     sim.events.append(
                         LogEvent(
                             t,
-                            "wait_alarm",
+                            EventKind.WAIT_ALARM,
                             passenger=p.id,
                             car=p.car_id,
                             floor=p.source,

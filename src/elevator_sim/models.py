@@ -1,9 +1,9 @@
-"""Core data types: requests, passengers, directions and car modes."""
+"""Core data types: requests, passengers, directions, and state enums."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum, IntEnum
+from enum import IntEnum, StrEnum
 
 
 class Direction(IntEnum):
@@ -12,13 +12,50 @@ class Direction(IntEnum):
     UP = 1
 
 
-class CarMode(Enum):
+class CarMode(StrEnum):
     """Operating mode of a car. Only NORMAL cars accept new assignments."""
 
     NORMAL = "normal"
     DRAINING = "draining"
     OUT_OF_SERVICE = "out_of_service"
     FIRE_RECALL = "fire_recall"
+
+
+class DoorState(StrEnum):
+    """Physical door state at the current floor."""
+
+    CLOSED = "closed"
+    OPEN = "open"
+
+
+class PassengerState(StrEnum):
+    """Derived lifecycle state of a passenger."""
+
+    WAITING = "waiting"
+    ASSIGNED = "assigned"
+    RIDING = "riding"
+    DELIVERED = "delivered"
+    EVACUATED = "evacuated"
+
+
+class EventKind(StrEnum):
+    """Log event types emitted by the simulation and safety layers."""
+
+    REQUEST = "request"
+    ASSIGN = "assign"
+    BOARD = "board"
+    ALIGHT = "alight"
+    EVACUATE = "evacuate"
+    WAIT_ALARM = "wait_alarm"
+    SAFETY_VIOLATION = "safety_violation"
+    NO_SERVICE = "no_service"
+    BREAKDOWN_START = "breakdown_start"
+    BREAKDOWN_END = "breakdown_end"
+    INSPECTION_START = "inspection_start"
+    INSPECTION_END = "inspection_end"
+    FIRE_START = "fire_start"
+    FIRE_END = "fire_end"
+    FIRE_RECALL_COMPLETE = "fire_recall_complete"
 
 
 @dataclass(frozen=True)
@@ -77,6 +114,18 @@ class Passenger:
     def distance(self) -> int:
         """Floors between source and dest: the ideal (minimum possible) travel time."""
         return abs(self.dest - self.source)
+
+    @property
+    def state(self) -> PassengerState:
+        if self.evacuated:
+            return PassengerState.EVACUATED
+        if self.arrival_time is not None:
+            return PassengerState.DELIVERED
+        if self.board_time is not None:
+            return PassengerState.RIDING
+        if self.car_id is not None:
+            return PassengerState.ASSIGNED
+        return PassengerState.WAITING
 
     @property
     def wait_time(self) -> int | None:

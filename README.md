@@ -1,6 +1,6 @@
 # Elevator System Simulation (Destination Dispatch)
 
-Discrete-time Python simulation of a **Destination Dispatch** elevator system. Requires only **Python 3.12+** (zero runtime dependencies — stdlib only).
+Discrete-time Python simulation of a **Destination Dispatch** elevator system. Built with **Python 3.12+ and zero runtime dependencies** (stdlib only — no external data-structure, math, or plotting libraries).
 
 ![Mean Wait by Traffic Pattern & Scheduler](results/figures/pattern_comparison.svg)
 
@@ -77,14 +77,20 @@ Requests enter exclusively through `RequestFeed.release(t)`, so schedulers canno
 
 ## Architecture & Design
 
-### Simulation Loop (1 tick = 1 floor)
-Each tick `t` executes in a fixed order:
-1. Pre-tick hooks (faults, inspections, fire recall)
-2. Release requests with `time == t` via `RequestFeed`
-3. Immediately assign each new/unassigned passenger to an eligible `NORMAL` car
-4. Log every car's floor at tick `t`
-5. Step each car using **LOOK** movement: alight riders, board same-direction assigned passengers (oldest first, respecting capacity), then move 1 floor or hold for `--dwell` ticks
-6. Post-tick `SafetyMonitor` verifies shaft bounds, ≤1 floor/tick step, capacity, floor-event consistency, outage immobility, and `--max-wait` starvation alarms
+### Zero-Dependency Architecture & Scaling Design
+
+A core constraint of this repository is **zero runtime dependencies** (`PYTHONPATH=src python3 -m elevator_sim ...` runs out of the box on stock Python 3.12+ without sacrificing asymptotic scaling):
+
+- **Explicit State Modeling (`models.py`, `safety/scenarios.py`):** Uses Python `StrEnum` / `IntEnum` types (`Direction`, `CarMode`, `DoorState`, `PassengerState`, `EventKind`, `ScenarioType`) so operational modes, door states, and lifecycle transitions are type-safe while remaining directly serializable to CSV/JSON.
+- **$O(\log S)$ Dual-Heap Stop Cursor (`schedule.py`):** Because Python's stdlib has no `TreeSet` (in an environment allowing one external dependency, `sortedcontainers.SortedSet` is the natural choice), `StopSchedule` implements the same `next_up` / `next_down` / `nearest` interface using two `heapq` heaps (`_up` min-heap, `_down` max-heap) partitioned around the car's current floor cursor and backed by reference-counted stop demand (lazy deletion).
+- **Floor-Indexed Passenger Buckets (`elevator.py`):** Cars index riders by destination (`_riders_by_dest`) and waiting passengers by `(source, direction)` min-heap (`_assigned_by_source`), so `service_floor()` only touches passengers getting on/off at the current floor — no $O(R + A)$ full-car scans or quadratic list removals as floor counts and passenger loads scale.
+- **Simulation Loop (`simulation.py`, 1 tick = 1 floor):** Each tick `t` executes in a fixed order:
+  1. Pre-tick hooks (faults, inspections, fire recall)
+  2. Release requests with `time == t` via `RequestFeed`
+  3. Immediately assign each new/unassigned passenger to an eligible `NORMAL` car via `car.assign(p)`
+  4. Log every car's floor at tick `t`
+  5. Step each car using **LOOK** movement: alight riders, board same-direction assigned passengers (oldest first, respecting capacity), then move 1 floor or hold for `--dwell` ticks
+  6. Post-tick `SafetyMonitor` verifies shaft bounds, ≤1 floor/tick step, capacity, floor-event consistency, outage immobility, and `--max-wait` starvation alarms
 
 ### Dispatch Schedulers
 
@@ -149,7 +155,7 @@ Results from [`results/comparison.md`](results/comparison.md) (8 cars, 60 floors
 - **Kinematics:** Constant speed (1 floor/tick), no acceleration/jerk curves; door dwell is a configurable integer `--dwell` (default `0`, compared at `1`).
 - **Floor numbering:** Floors `1..n`, lobby at floor `1`; cars start at floor `1` (or lowest served floor for express cars).
 - **Permanent assignment:** Under normal operation passengers never switch cars, even if a car arrives full (making capacity-aware dispatch critical). The only exception is a car leaving `NORMAL` mode (`breakdown`, `inspection`, `fire`), where *not-yet-boarded* passengers are reassigned without changing their destination.
-- **Exact rollout vs speed:** `MarginalCostScheduler` rolls out cloned cars tick-by-tick using `Elevator.step()` so scheduler predictions match simulation physics 100% (capacity, dwell, reversals). This runs 500-request benchmarks in ~1–2s; scaling to 100k+ requests would benefit from event-jumping rollouts.
+- **Exact event-jumping rollouts:** `MarginalCostScheduler` clones candidate cars and jumps directly between active stop floors (`simulate_car`) when doors are closed, matching tick-by-tick `Elevator.step()` physics (capacity, dwell, turnarounds) 100% in $O(S \log S + N)$ time instead of scanning every intermediate floor.
 - **Express single-leg trips:** Express banks require at least one car serving both `source` and `dest` (validated upfront); multi-leg sky-lobby transfers are out of scope.
 
 ---
@@ -164,6 +170,6 @@ Results from [`results/comparison.md`](results/comparison.md) (8 cars, 60 floors
 
 - **Regime-adaptive dispatch:** Detect up-peak/down-peak/off-peak from rolling arrival statistics and blend soft zone affinity into `MarginalCostScheduler`.
 - **Idle car parking:** Proactively stage idle cars at the lobby during morning up-peak or distribute them across zones during lulls.
-- **Event-driven fast-forward rollouts:** Jump directly between stop floors inside `simulate_car` (cross-checked against tick-by-tick `Elevator.step()`) for large mega-tower scales.
 - **Sky lobbies & transfers:** Multi-leg routing between express shuttles and local sky-lobby banks.
 - **Richer physics & energy:** Acceleration profiles, load-dependent door dwell times, and counterweight energy terms in the cost function.
+- **Composite per-bank schedulers:** Compose different inner `Scheduler` policies per elevator bank (e.g., batched up-peak express shuttles + marginal-cost local banks) without changing `Simulation`.

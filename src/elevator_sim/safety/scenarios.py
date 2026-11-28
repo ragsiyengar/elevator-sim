@@ -13,21 +13,31 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Sequence
 
-from ..models import CarMode, Direction
+from ..models import CarMode, EventKind
 
 if TYPE_CHECKING:
     from ..elevator import Elevator
     from ..simulation import Simulation
 
-VALID_SCENARIO_TYPES = ("breakdown", "inspection", "fire")
+
+class ScenarioType(StrEnum):
+    """Supported fault and safety scenario types."""
+
+    BREAKDOWN = "breakdown"
+    INSPECTION = "inspection"
+    FIRE = "fire"
+
+
+VALID_SCENARIO_TYPES = tuple(ScenarioType)
 
 
 @dataclass(frozen=True)
 class ScenarioEvent:
-    type: str  # "breakdown" | "inspection" | "fire"
+    type: ScenarioType | str
     start: int
     end: int
     car: int | None = None
@@ -40,7 +50,7 @@ class ScenarioEvent:
             )
         if self.start < 0 or self.end <= self.start:
             raise ValueError(f"invalid scenario window [{self.start}, {self.end})")
-        if self.type in ("breakdown", "inspection") and self.car is None:
+        if self.type in (ScenarioType.BREAKDOWN, ScenarioType.INSPECTION) and self.car is None:
             raise ValueError(f"{self.type} event requires a 'car' id")
 
 
@@ -85,12 +95,11 @@ class ScenarioRunner:
 
     def _requeue_waiting(self, sim: "Simulation", car: "Elevator") -> int:
         """Return assigned-but-not-boarded passengers to sim.unassigned for reassignment."""
-        if not car.assigned:
+        waiting = car.clear_assigned()
+        if not waiting:
             return 0
-        count = len(car.assigned)
-        sim.unassigned.extend(car.assigned)
-        car.assigned.clear()
-        return count
+        sim.unassigned.extend(waiting)
+        return len(waiting)
 
     def _check_coverage(self, sim: "Simulation", t: int) -> None:
         from ..simulation import LogEvent
@@ -106,7 +115,7 @@ class ScenarioRunner:
                 f"{len(uncovered)} floor(s) without NORMAL service "
                 f"(e.g. {uncovered[:5]})"
             )
-            sim.events.append(LogEvent(t, "no_service", detail=detail))
+            sim.events.append(LogEvent(t, EventKind.NO_SERVICE, detail=detail))
 
     def _check_fire_recall_complete(self, sim: "Simulation", t: int) -> None:
         from ..simulation import LogEvent
@@ -114,7 +123,7 @@ class ScenarioRunner:
         if not self._fire_active or self._fire_recall_completed:
             return
         recalled = [c for c in sim.elevators if c.mode is CarMode.FIRE_RECALL]
-        if recalled and all(c.floor == self._fire_recall_floor and not c.riders for c in recalled):
+        if recalled and all(c.floor == self._fire_recall_floor and c.load == 0 for c in recalled):
             assert self._fire_start_tick is not None
             # All cars finished arriving/evacuating on the previous tick (t - 1) if t > start.
             elapsed = max(0, (t - 1) - self._fire_start_tick) if t > self._fire_start_tick else 0
@@ -123,7 +132,7 @@ class ScenarioRunner:
             sim.events.append(
                 LogEvent(
                     max(self._fire_start_tick, t - 1),
-                    "fire_recall_complete",
+                    EventKind.FIRE_RECALL_COMPLETE,
                     floor=self._fire_recall_floor,
                     detail=f"elapsed={elapsed}",
                 )
@@ -141,79 +150,72 @@ class ScenarioRunner:
         for ev in self.events:
             if ev.end != t:
                 continue
-            if ev.type == "breakdown":
+            if ev.type == ScenarioType.BREAKDOWN:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
                 self._active_breakdowns.discard(car.id)
                 if not self._fire_active and car.id not in self._active_inspections:
-                    car.mode = CarMode.NORMAL
+                    car.set_mode(CarMode.NORMAL)
                 elif self._fire_active:
-                    car.mode = CarMode.FIRE_RECALL
-                    car.recall_floor = self._fire_recall_floor
-                sim.events.append(LogEvent(t, "breakdown_end", car=car.id, floor=car.floor))
-            elif ev.type == "inspection":
+                    car.set_mode(CarMode.FIRE_RECALL, recall_floor=self._fire_recall_floor)
+                sim.events.append(LogEvent(t, EventKind.BREAKDOWN_END, car=car.id, floor=car.floor))
+            elif ev.type == ScenarioType.INSPECTION:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
                 self._active_inspections.discard(car.id)
                 if not self._fire_active and car.id not in self._active_breakdowns:
-                    car.mode = CarMode.NORMAL
+                    car.set_mode(CarMode.NORMAL)
                 elif self._fire_active and car.id not in self._active_breakdowns:
-                    car.mode = CarMode.FIRE_RECALL
-                    car.recall_floor = self._fire_recall_floor
-                sim.events.append(LogEvent(t, "inspection_end", car=car.id, floor=car.floor))
-            elif ev.type == "fire":
+                    car.set_mode(CarMode.FIRE_RECALL, recall_floor=self._fire_recall_floor)
+                sim.events.append(LogEvent(t, EventKind.INSPECTION_END, car=car.id, floor=car.floor))
+            elif ev.type == ScenarioType.FIRE:
                 self._fire_active = False
                 for car in sim.elevators:
                     if car.id not in self._active_breakdowns and car.id not in self._active_inspections:
-                        car.mode = CarMode.NORMAL
-                        car.direction = Direction.IDLE
-                sim.events.append(LogEvent(t, "fire_end", floor=ev.recall_floor))
+                        car.set_mode(CarMode.NORMAL, reset_direction=True)
+                sim.events.append(LogEvent(t, EventKind.FIRE_END, floor=ev.recall_floor))
 
         # 2. Process starts at tick t.
         for ev in self.events:
             if ev.start != t:
                 continue
-            if ev.type == "breakdown":
+            if ev.type == ScenarioType.BREAKDOWN:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
                 self._active_breakdowns.add(car.id)
                 requeued = self._requeue_waiting(sim, car)
-                car.mode = CarMode.OUT_OF_SERVICE
-                car.dwell_remaining = 0
-                car._stopped_here = False
-                car._denied_ids.clear()
+                car.set_mode(CarMode.OUT_OF_SERVICE)
                 sim.events.append(
                     LogEvent(
                         t,
-                        "breakdown_start",
+                        EventKind.BREAKDOWN_START,
                         car=car.id,
                         floor=car.floor,
-                        detail=f"stuck={len(car.riders)},requeued={requeued}",
+                        detail=f"stuck={car.load},requeued={requeued}",
                     )
                 )
                 outage_started = True
-            elif ev.type == "inspection":
+            elif ev.type == ScenarioType.INSPECTION:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
                 self._active_inspections.add(car.id)
                 requeued = self._requeue_waiting(sim, car)
                 if not self._fire_active and car.id not in self._active_breakdowns:
-                    car.mode = CarMode.DRAINING if car.riders else CarMode.OUT_OF_SERVICE
-                    if car.mode is CarMode.OUT_OF_SERVICE:
-                        car.direction = Direction.IDLE
-                        car.dwell_remaining = 0
-                        car._stopped_here = False
+                    if car.load:
+                        car.set_mode(CarMode.DRAINING)
+                    else:
+                        car.set_mode(CarMode.OUT_OF_SERVICE, reset_direction=True)
                 sim.events.append(
                     LogEvent(
                         t,
-                        "inspection_start",
+                        EventKind.INSPECTION_START,
                         car=car.id,
                         floor=car.floor,
-                        detail=f"draining={len(car.riders)},requeued={requeued}",
+                        detail=f"draining={car.load},requeued={requeued}",
                     )
                 )
                 outage_started = True
-            elif ev.type == "fire":
+            elif ev.type == ScenarioType.FIRE:
                 if not 1 <= ev.recall_floor <= sim.config.num_floors:
                     raise ValueError(
                         f"fire recall_floor {ev.recall_floor} outside 1..{sim.config.num_floors}"
@@ -227,15 +229,11 @@ class ScenarioRunner:
                     if car.id in self._active_breakdowns:
                         continue
                     requeued_total += self._requeue_waiting(sim, car)
-                    car.mode = CarMode.FIRE_RECALL
-                    car.recall_floor = ev.recall_floor
-                    car.dwell_remaining = 0
-                    car._stopped_here = False
-                    car._denied_ids.clear()
+                    car.set_mode(CarMode.FIRE_RECALL, recall_floor=ev.recall_floor)
                 sim.events.append(
                     LogEvent(
                         t,
-                        "fire_start",
+                        EventKind.FIRE_START,
                         floor=ev.recall_floor,
                         detail=f"requeued={requeued_total}",
                     )
