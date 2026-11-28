@@ -12,6 +12,7 @@ car serving it; if not, logs a `no_service` coverage alarm (modeled on NYC DOB r
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -79,13 +80,24 @@ class ScenarioRunner:
 
     def __init__(self, events: Sequence[ScenarioEvent]) -> None:
         self.events = list(events)
-        self._active_breakdowns: set[int] = set()
-        self._active_inspections: set[int] = set()
+        # Per-car count of overlapping active windows; a car only leaves an outage
+        # when its last window of that type ends.
+        self._active_breakdowns: Counter[int] = Counter()
+        self._active_inspections: Counter[int] = Counter()
         self._fire_active: bool = False
         self._fire_start_tick: int | None = None
         self._fire_recall_floor: int = 1
         self._fire_recall_completed: bool = False
         self.fire_recall_durations: list[int] = []
+
+    @staticmethod
+    def _end_window(active: Counter[int], car_id: int) -> bool:
+        """Close one window for `car_id`; return True if it was the car's last one."""
+        active[car_id] -= 1
+        if active[car_id] <= 0:
+            del active[car_id]
+            return True
+        return False
 
     def _car_by_id(self, sim: "Simulation", car_id: int) -> "Elevator":
         for c in sim.elevators:
@@ -153,20 +165,22 @@ class ScenarioRunner:
             if ev.type == ScenarioType.BREAKDOWN:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
-                self._active_breakdowns.discard(car.id)
-                if not self._fire_active and car.id not in self._active_inspections:
-                    car.set_mode(CarMode.NORMAL)
-                elif self._fire_active:
-                    car.set_mode(CarMode.FIRE_RECALL, recall_floor=self._fire_recall_floor)
+                # Stay out of service while another breakdown window on this car is open.
+                if self._end_window(self._active_breakdowns, car.id):
+                    if not self._fire_active and car.id not in self._active_inspections:
+                        car.set_mode(CarMode.NORMAL)
+                    elif self._fire_active:
+                        car.set_mode(CarMode.FIRE_RECALL, recall_floor=self._fire_recall_floor)
                 sim.events.append(LogEvent(t, EventKind.BREAKDOWN_END, car=car.id, floor=car.floor))
             elif ev.type == ScenarioType.INSPECTION:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
-                self._active_inspections.discard(car.id)
-                if not self._fire_active and car.id not in self._active_breakdowns:
-                    car.set_mode(CarMode.NORMAL)
-                elif self._fire_active and car.id not in self._active_breakdowns:
-                    car.set_mode(CarMode.FIRE_RECALL, recall_floor=self._fire_recall_floor)
+                # Stay parked while another inspection window on this car is open.
+                if self._end_window(self._active_inspections, car.id):
+                    if not self._fire_active and car.id not in self._active_breakdowns:
+                        car.set_mode(CarMode.NORMAL)
+                    elif self._fire_active and car.id not in self._active_breakdowns:
+                        car.set_mode(CarMode.FIRE_RECALL, recall_floor=self._fire_recall_floor)
                 sim.events.append(LogEvent(t, EventKind.INSPECTION_END, car=car.id, floor=car.floor))
             elif ev.type == ScenarioType.FIRE:
                 self._fire_active = False
@@ -182,7 +196,7 @@ class ScenarioRunner:
             if ev.type == ScenarioType.BREAKDOWN:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
-                self._active_breakdowns.add(car.id)
+                self._active_breakdowns[car.id] += 1
                 requeued = self._requeue_waiting(sim, car)
                 car.set_mode(CarMode.OUT_OF_SERVICE)
                 sim.events.append(
@@ -198,7 +212,7 @@ class ScenarioRunner:
             elif ev.type == ScenarioType.INSPECTION:
                 assert ev.car is not None
                 car = self._car_by_id(sim, ev.car)
-                self._active_inspections.add(car.id)
+                self._active_inspections[car.id] += 1
                 requeued = self._requeue_waiting(sim, car)
                 if not self._fire_active and car.id not in self._active_breakdowns:
                     if car.load:

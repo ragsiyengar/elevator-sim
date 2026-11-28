@@ -16,6 +16,7 @@ from elevator_sim import (
     SimConfig,
     Simulation,
     load_scenario,
+    make_scheduler,
 )
 from elevator_sim.stats import format_summary, summarize
 
@@ -193,3 +194,36 @@ def test_bundled_scenario_json_files_load(name):
     path = Path(__file__).resolve().parent.parent / "scenarios" / name
     events = load_scenario(path)
     assert len(events) >= 1
+
+
+def test_overlapping_breakdowns_keep_car_down_until_last_window_ends():
+    reqs = [Request(i * 5, f"p{i}", 1, 9) for i in range(20)]
+    sim = Simulation(SimConfig(num_elevators=1, num_floors=10), make_scheduler("nearest"), reqs)
+    runner = ScenarioRunner([
+        ScenarioEvent("breakdown", start=10, end=20, car=0),
+        ScenarioEvent("breakdown", start=15, end=60, car=0),
+    ])
+    sim.pre_tick_hooks.append(runner)
+    modes = {}
+    sim.post_tick_hooks.append(lambda s, t: modes.__setitem__(t, s.elevators[0].mode))
+    sim.post_tick_hooks.append(SafetyMonitor(strict=True))
+    sim.run()
+    assert all(modes[t] is CarMode.OUT_OF_SERVICE for t in range(10, 60))
+    assert modes[60] is CarMode.NORMAL
+
+
+def test_overlapping_inspections_keep_car_parked_until_last_window_ends():
+    sim = Simulation(
+        SimConfig(num_elevators=2, num_floors=10),
+        make_scheduler("nearest"),
+        [Request(0, "a", 1, 5), Request(70, "b", 1, 5)],
+    )
+    sim.pre_tick_hooks.append(ScenarioRunner([
+        ScenarioEvent("inspection", start=10, end=20, car=1),
+        ScenarioEvent("inspection", start=15, end=50, car=1),
+    ]))
+    modes = {}
+    sim.post_tick_hooks.append(lambda s, t: modes.__setitem__(t, s.elevators[1].mode))
+    sim.run()
+    assert all(modes[t] is CarMode.OUT_OF_SERVICE for t in range(10, 50))
+    assert modes[50] is CarMode.NORMAL
