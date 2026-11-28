@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from ..elevator import Elevator
-from ..models import Passenger
+from ..core.elevator import Elevator
+from ..core.models import Passenger
 from .base import Scheduler
 
 

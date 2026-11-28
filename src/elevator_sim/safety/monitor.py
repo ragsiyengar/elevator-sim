@@ -13,10 +13,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..models import CarMode, EventKind, PassengerState
+from ..core.models import CarMode, EventKind, PassengerState
 
 if TYPE_CHECKING:
-    from ..simulation import Simulation
+    from ..core.simulation import Simulation
 
 
 class SafetyViolation(RuntimeError):
@@ -37,7 +37,7 @@ class SafetyMonitor:
         self._event_cursor = 0
 
     def _record_violation(self, sim: "Simulation", t: int, message: str) -> None:
-        from ..simulation import LogEvent
+        from ..core.simulation import LogEvent
 
         self.violations.append(message)
         sim.events.append(LogEvent(t, EventKind.SAFETY_VIOLATION, detail=message))
@@ -45,7 +45,7 @@ class SafetyMonitor:
             raise SafetyViolation(message)
 
     def __call__(self, sim: "Simulation", t: int) -> None:
-        from ..simulation import LogEvent
+        from ..core.simulation import LogEvent
 
         n = sim.config.num_floors
         before = sim.position_log[t]

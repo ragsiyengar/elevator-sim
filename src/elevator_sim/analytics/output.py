@@ -6,7 +6,7 @@ import csv
 import json
 from pathlib import Path
 
-from .simulation import Simulation
+from ..core.simulation import Simulation
 from .stats import format_summary, summarize
 
 

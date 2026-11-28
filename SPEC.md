@@ -26,18 +26,15 @@ scenarios/
 src/elevator_sim/
   __init__.py          # Public API re-exports + main()
   __main__.py          # python3 -m elevator_sim entry point
-  models.py            # Direction, CarMode, DoorState, PassengerState, EventKind, Request, Passenger
-  schedule.py          # StopSchedule: ordered stop set (two heaps around the car's floor)
-  elevator.py          # Elevator car kinematics (LOOK), dwell, DRAINING, FIRE_RECALL
-  requests_io.py       # CSV load/write, validation, no-peek RequestFeed
-  simulation.py        # SimConfig, LogEvent, Simulation tick loop, simulate()
-  express.py           # --express spec parser and elevator bank builder
-  traffic.py           # Seeded Poisson traffic generators + random_requests
-  stats.py             # Percentiles, summary dict, safety stats, observations, text table
-  output.py            # positions.csv, passengers.csv, events.csv, summary.{json,txt}
-  viz.py               # Pure-stdlib SVG charts (space-time, wait CDF, fairness, pattern bars)
-  experiments.py       # Reproducible multi-seed comparison grids + comparison.md
   cli.py               # Subcommands: run, generate, compare
+  core/
+    __init__.py
+    models.py          # Direction, CarMode, DoorState, PassengerState, EventKind, Request, Passenger
+    schedule.py        # StopSchedule: ordered stop set (two heaps around the car's floor)
+    elevator.py        # Elevator car kinematics (LOOK), dwell, DRAINING, FIRE_RECALL
+    requests_io.py     # CSV load/write, validation, no-peek RequestFeed
+    express.py         # --express spec parser and elevator bank builder
+    simulation.py      # SimConfig, LogEvent, Simulation tick loop, simulate()
   schedulers/
     __init__.py        # SCHEDULERS registry + make_scheduler()
     base.py            # Abstract Scheduler interface
@@ -49,6 +46,16 @@ src/elevator_sim/
     __init__.py
     monitor.py         # Independent post-tick SafetyMonitor + SafetyViolation
     scenarios.py       # Pre-tick ScenarioRunner (breakdown, inspection, fire, coverage alarm)
+  realtime/
+    __init__.py
+    live.py            # Thread-safe MPSC LiveInputHandler, LiveRunner, TickSnapshot
+  analytics/
+    __init__.py
+    traffic.py         # Seeded Poisson traffic generators + random_requests
+    stats.py           # Percentiles, summary dict, safety stats, observations, text table
+    output.py          # positions.csv, passengers.csv, events.csv, summary.{json,txt}
+    viz.py             # Pure-stdlib SVG charts (space-time, wait CDF, fairness, pattern bars)
+    experiments.py     # Reproducible multi-seed comparison grids + comparison.md
 tests/
   conftest.py          # InvariantChecker (thin wrapper on strict SafetyMonitor) + checked fixture
   test_simulation.py
@@ -57,6 +64,7 @@ tests/
   test_safety.py
   test_traffic_express_viz.py
   test_cli.py
+  test_live.py
   test_schedule_and_models.py
 ```
 

@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from ..elevator import Elevator
-from ..models import Direction, Passenger
+from ..core.elevator import Elevator
+from ..core.models import Direction, Passenger
 from .base import Scheduler
 
 

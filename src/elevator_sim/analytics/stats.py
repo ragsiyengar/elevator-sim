@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Sequence
 
-from .simulation import Simulation
+from ..core.simulation import Simulation
 
 
 def percentile(values: Sequence[float], q: float) -> float:

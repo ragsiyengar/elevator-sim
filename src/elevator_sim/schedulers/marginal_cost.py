@@ -19,8 +19,8 @@ from __future__ import annotations
 import math
 from typing import Sequence
 
-from ..elevator import Elevator
-from ..models import CarMode, DoorState, Passenger
+from ..core.elevator import Elevator
+from ..core.models import CarMode, DoorState, Passenger
 from .base import Scheduler
 
 
@@ -109,7 +109,12 @@ def simulate_car(
     tracked = _rollout(
         car, t, dwell_time=dwell_time, extra_passenger=extra_passenger, max_ticks=max_ticks
     )
-    return {p.id: p.arrival_time for p in tracked}
+    result: dict[str, int] = {}
+    for p in tracked:
+        at = p.arrival_time
+        assert at is not None
+        result[p.id] = at
+    return result
 
 
 class MarginalCostScheduler(Scheduler):
@@ -130,8 +135,11 @@ class MarginalCostScheduler(Scheduler):
         alpha = self.alpha
         total = 0.0
         for p in passengers:
-            wait = p.board_time - p.request_time
-            travel = p.arrival_time - p.board_time
+            bt = p.board_time
+            at = p.arrival_time
+            assert bt is not None and at is not None
+            wait = bt - p.request_time
+            travel = at - bt
             total += (wait if alpha == 1.0 else wait**alpha) + travel
         return total
 

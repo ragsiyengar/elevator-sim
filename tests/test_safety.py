@@ -18,7 +18,7 @@ from elevator_sim import (
     load_scenario,
     make_scheduler,
 )
-from elevator_sim.stats import format_summary, summarize
+from elevator_sim.analytics.stats import format_summary, summarize
 
 
 class _TeleportCar(Elevator):
@@ -227,3 +227,21 @@ def test_overlapping_inspections_keep_car_parked_until_last_window_ends():
     sim.run()
     assert all(modes[t] is CarMode.OUT_OF_SERVICE for t in range(10, 50))
     assert modes[50] is CarMode.NORMAL
+
+
+def test_overlapping_fire_windows_keep_recall_until_last_ends():
+    sim = Simulation(
+        SimConfig(num_elevators=2, num_floors=10),
+        make_scheduler("nearest"),
+        [Request(0, "a", 1, 5), Request(40, "b", 1, 5)],
+    )
+    sim.pre_tick_hooks.append(ScenarioRunner([
+        ScenarioEvent("fire", start=10, end=20, recall_floor=1),
+        ScenarioEvent("fire", start=15, end=35, recall_floor=1),
+    ]))
+    modes = {}
+    sim.post_tick_hooks.append(lambda s, t: modes.__setitem__(t, s.elevators[0].mode))
+    sim.post_tick_hooks.append(SafetyMonitor(strict=True))
+    sim.run()
+    assert all(modes[t] is CarMode.FIRE_RECALL for t in range(10, 35))
+    assert modes[35] is CarMode.NORMAL

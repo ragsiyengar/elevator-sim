@@ -13,13 +13,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Sequence
 
-from ..elevator import Elevator
-from ..models import Passenger
+from ..core.elevator import Elevator
+from ..core.models import Passenger
 from .base import Scheduler
 from .marginal_cost import MarginalCostScheduler
 
 if TYPE_CHECKING:
-    from ..simulation import SimConfig
+    from ..core.simulation import SimConfig
 
 
 class ZonedScheduler(Scheduler):

@@ -6,16 +6,16 @@ import argparse
 import sys
 from pathlib import Path
 
-from .experiments import run_comparison
-from .express import build_elevators
-from .output import write_outputs
-from .requests_io import InvalidRequestError, load_requests, write_requests
+from .analytics.experiments import run_comparison
+from .analytics.output import write_outputs
+from .analytics.stats import format_summary
+from .analytics.traffic import TRAFFIC_PATTERNS, generate_requests
+from .analytics.viz import plot_space_time
+from .core.express import build_elevators
+from .core.requests_io import InvalidRequestError, load_requests, write_requests
+from .core.simulation import SimConfig, Simulation, SimulationStalled
 from .safety import SafetyMonitor, SafetyViolation, ScenarioRunner, load_scenario
 from .schedulers import SCHEDULERS, make_scheduler
-from .simulation import SimConfig, Simulation, SimulationStalled
-from .stats import format_summary
-from .traffic import TRAFFIC_PATTERNS, generate_requests
-from .viz import plot_space_time
 
 
 def build_parser() -> argparse.ArgumentParser:

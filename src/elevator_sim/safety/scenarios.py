@@ -18,11 +18,11 @@ from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Sequence
 
-from ..models import CarMode, EventKind
+from ..core.models import CarMode, EventKind
 
 if TYPE_CHECKING:
-    from ..elevator import Elevator
-    from ..simulation import Simulation
+    from ..core.elevator import Elevator
+    from ..core.simulation import Simulation
 
 
 class ScenarioType(StrEnum):
@@ -84,11 +84,15 @@ class ScenarioRunner:
         # when its last window of that type ends.
         self._active_breakdowns: Counter[int] = Counter()
         self._active_inspections: Counter[int] = Counter()
-        self._fire_active: bool = False
+        self._active_fires: int = 0
         self._fire_start_tick: int | None = None
         self._fire_recall_floor: int = 1
         self._fire_recall_completed: bool = False
         self.fire_recall_durations: list[int] = []
+
+    @property
+    def _fire_active(self) -> bool:
+        return self._active_fires > 0
 
     @staticmethod
     def _end_window(active: Counter[int], car_id: int) -> bool:
@@ -114,7 +118,7 @@ class ScenarioRunner:
         return len(waiting)
 
     def _check_coverage(self, sim: "Simulation", t: int) -> None:
-        from ..simulation import LogEvent
+        from ..core.simulation import LogEvent
 
         normal_cars = [c for c in sim.elevators if c.mode is CarMode.NORMAL]
         uncovered = [
@@ -130,7 +134,7 @@ class ScenarioRunner:
             sim.events.append(LogEvent(t, EventKind.NO_SERVICE, detail=detail))
 
     def _check_fire_recall_complete(self, sim: "Simulation", t: int) -> None:
-        from ..simulation import LogEvent
+        from ..core.simulation import LogEvent
 
         if not self._fire_active or self._fire_recall_completed:
             return
@@ -151,7 +155,7 @@ class ScenarioRunner:
             )
 
     def __call__(self, sim: "Simulation", t: int) -> None:
-        from ..simulation import LogEvent
+        from ..core.simulation import LogEvent
 
         # Check whether an active fire recall finished on the prior tick.
         self._check_fire_recall_complete(sim, t)
@@ -183,10 +187,11 @@ class ScenarioRunner:
                         car.set_mode(CarMode.FIRE_RECALL, recall_floor=self._fire_recall_floor)
                 sim.events.append(LogEvent(t, EventKind.INSPECTION_END, car=car.id, floor=car.floor))
             elif ev.type == ScenarioType.FIRE:
-                self._fire_active = False
-                for car in sim.elevators:
-                    if car.id not in self._active_breakdowns and car.id not in self._active_inspections:
-                        car.set_mode(CarMode.NORMAL, reset_direction=True)
+                self._active_fires = max(0, self._active_fires - 1)
+                if self._active_fires == 0:
+                    for car in sim.elevators:
+                        if car.id not in self._active_breakdowns and car.id not in self._active_inspections:
+                            car.set_mode(CarMode.NORMAL, reset_direction=True)
                 sim.events.append(LogEvent(t, EventKind.FIRE_END, floor=ev.recall_floor))
 
         # 2. Process starts at tick t.
@@ -234,7 +239,7 @@ class ScenarioRunner:
                     raise ValueError(
                         f"fire recall_floor {ev.recall_floor} outside 1..{sim.config.num_floors}"
                     )
-                self._fire_active = True
+                self._active_fires += 1
                 self._fire_start_tick = t
                 self._fire_recall_floor = ev.recall_floor
                 self._fire_recall_completed = False

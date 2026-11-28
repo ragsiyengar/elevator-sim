@@ -5,11 +5,11 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Sequence
 
-from ..elevator import Elevator
-from ..models import Passenger
+from ..core.elevator import Elevator
+from ..core.models import Passenger
 
 if TYPE_CHECKING:
-    from ..simulation import SimConfig
+    from ..core.simulation import SimConfig
 
 
 class Scheduler(ABC):

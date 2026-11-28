@@ -160,14 +160,14 @@ def test_fairness_knob_protects_waiting_passenger():
     # At t=50:
     # Car 0 is at floor 10 going UP to drop r0 at 15, then picking up w0 (waiting since t=0!)
     # at floor 15 going to floor 1.
-    #   - Baseline: r0 finishes at 55 (total 14), w0 finishes at 69 (total 69).
-    #   - Taking p (10 -> 18, req=50): p finishes at 58 (total 8), w0 delayed to 75 (+6).
-    #     alpha=1.0 marginal cost: 8 + (75 - 69) = 14.
-    #     alpha=2.0 marginal cost: 8^2 + (75^2 - 69^2) = 64 + 864 = 928.
+    #   - Baseline: r0 (wait 0, travel 14), w0 (boards at 55, wait 55, travel 14).
+    #   - Taking p (10 -> 18, req=50): p has wait 0, travel 8; w0 boards at 61 (wait 61, +6).
+    #     alpha=1.0 marginal cost: 8 + (61 - 55) = 14.
+    #     alpha=2.0 marginal cost: (0^2 + 8) + (61^2 - 55^2) = 8 + 696 = 704.
     # Car 1 is idle at floor 1.
-    #   - Taking p (10 -> 18, req=50): travels 1 -> 10 -> 18, finishes at 67 (total 17).
-    #     alpha=1.0 marginal cost: 17 (> 14 -> Car 0 wins for pure efficiency).
-    #     alpha=2.0 marginal cost: 17^2 = 289 (< 928 -> Car 1 wins for fairness).
+    #   - Taking p (10 -> 18, req=50): travels 1 -> 10 -> 18, boards at 59 (wait 9), arrives at 67 (travel 8).
+    #     alpha=1.0 marginal cost: 9 + 8 = 17 (> 14 -> Car 0 wins for pure efficiency).
+    #     alpha=2.0 marginal cost: 9^2 + 8 = 89 (< 704 -> Car 1 wins for fairness).
     car0 = Elevator(
         id=0, capacity=4, floor=10, direction=Direction.UP,
         riders=[Passenger("r0", source=1, dest=15, request_time=41, board_time=41)],

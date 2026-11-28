@@ -10,7 +10,7 @@ from html import escape
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .simulation import Simulation
+from ..core.simulation import Simulation
 
 PALETTE = [
     "#2563eb",  # blue

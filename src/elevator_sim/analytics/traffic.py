@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import random
 
-from .models import Request
+from ..core.models import Request
 
 TRAFFIC_PATTERNS = ("up_peak", "down_peak", "lunch", "inter_floor")
 

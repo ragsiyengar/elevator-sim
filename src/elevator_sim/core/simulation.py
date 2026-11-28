@@ -20,8 +20,8 @@ from typing import Callable, Iterable, Sequence
 from .elevator import Elevator
 from .models import EventKind, Passenger, Request
 from .requests_io import InvalidRequestError, RequestFeed, validate_requests
-from .schedulers import make_scheduler
-from .schedulers.base import Scheduler
+from ..schedulers import make_scheduler
+from ..schedulers.base import Scheduler
 
 Hook = Callable[["Simulation", int], None]
 
