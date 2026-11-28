@@ -1,7 +1,5 @@
 """Core data types: requests, passengers, directions, and state enums."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
