@@ -4,13 +4,11 @@ Uses pure Python stdlib to emit crisp vector SVG charts that render natively on
 GitHub, in browsers, and in slide decks without requiring matplotlib.
 """
 
-from __future__ import annotations
-
 from html import escape
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .simulation import Simulation
+from elevator_sim.core.simulation import Simulation
 
 PALETTE = [
     "#2563eb",  # blue

@@ -1,15 +1,13 @@
 """Scheduler interface: decides which car a new passenger is assigned to."""
 
-from __future__ import annotations
-
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Sequence
 
-from ..elevator import Elevator
-from ..models import Passenger
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.models import Passenger
 
 if TYPE_CHECKING:
-    from ..simulation import SimConfig
+    from elevator_sim.core.simulation import SimConfig
 
 
 class Scheduler(ABC):

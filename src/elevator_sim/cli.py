@@ -1,21 +1,19 @@
 """Command-line entry point: `elevator-sim {run,generate,compare}`."""
 
-from __future__ import annotations
-
 import argparse
 import sys
 from pathlib import Path
 
-from .experiments import run_comparison
-from .express import build_elevators
-from .output import write_outputs
-from .requests_io import InvalidRequestError, load_requests, write_requests
-from .safety import SafetyMonitor, SafetyViolation, ScenarioRunner, load_scenario
-from .schedulers import SCHEDULERS, make_scheduler
-from .simulation import SimConfig, Simulation, SimulationStalled
-from .stats import format_summary
-from .traffic import TRAFFIC_PATTERNS, generate_requests
-from .viz import plot_space_time
+from elevator_sim.analytics.experiments import run_comparison
+from elevator_sim.analytics.output import write_outputs
+from elevator_sim.analytics.stats import format_summary
+from elevator_sim.analytics.traffic import TRAFFIC_PATTERNS, generate_requests
+from elevator_sim.analytics.viz import plot_space_time
+from elevator_sim.core.express import build_elevators
+from elevator_sim.core.requests_io import InvalidRequestError, load_requests, write_requests
+from elevator_sim.core.simulation import SimConfig, Simulation, SimulationStalled
+from elevator_sim.safety import SafetyMonitor, SafetyViolation, ScenarioRunner, load_scenario
+from elevator_sim.schedulers import SCHEDULERS, make_scheduler
 
 
 def build_parser() -> argparse.ArgumentParser:

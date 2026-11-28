@@ -8,11 +8,9 @@ Poisson arrivals (exponential inter-arrival times at `rate` requests per tick):
   - inter_floor: 100% uniform random distinct pairs across the building
 """
 
-from __future__ import annotations
-
 import random
 
-from .models import Request
+from elevator_sim.core.models import Request
 
 TRAFFIC_PATTERNS = ("up_peak", "down_peak", "lunch", "inter_floor")
 

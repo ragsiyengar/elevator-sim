@@ -1,14 +1,12 @@
 """Available dispatch policies, by name."""
 
-from __future__ import annotations
-
 from typing import Callable
 
-from .base import Scheduler
-from .marginal_cost import MarginalCostScheduler, simulate_car
-from .nearest_car import NearestCarScheduler
-from .round_robin import RoundRobinScheduler
-from .zoned import ZonedScheduler
+from elevator_sim.schedulers.base import Scheduler
+from elevator_sim.schedulers.marginal_cost import MarginalCostScheduler, simulate_car
+from elevator_sim.schedulers.nearest_car import NearestCarScheduler
+from elevator_sim.schedulers.round_robin import RoundRobinScheduler
+from elevator_sim.schedulers.zoned import ZonedScheduler
 
 SCHEDULERS: dict[str, Callable[[], Scheduler]] = {
     MarginalCostScheduler.name: MarginalCostScheduler,

@@ -1,13 +1,13 @@
 import pytest
 
 from elevator_sim import Elevator, Request, SimConfig, Simulation, simulate
-from elevator_sim.models import Direction
-from elevator_sim.output import write_outputs
-from elevator_sim.requests_io import InvalidRequestError, RequestFeed, load_requests
+from elevator_sim.analytics.output import write_outputs
+from elevator_sim.analytics.stats import summarize
+from elevator_sim.analytics.traffic import random_requests
+from elevator_sim.core.models import Direction
+from elevator_sim.core.requests_io import InvalidRequestError, RequestFeed, load_requests
 from elevator_sim.schedulers import SCHEDULERS, make_scheduler
 from elevator_sim.schedulers.base import Scheduler
-from elevator_sim.stats import summarize
-from elevator_sim.traffic import random_requests
 
 SAMPLE = [
     Request(0, "passenger1", 1, 51),
@@ -125,7 +125,7 @@ def test_dwell_time_adds_one_tick_per_stop():
 
 
 def test_passenger_direction():
-    from elevator_sim.models import Passenger
+    from elevator_sim.core.models import Passenger
 
     assert Passenger("x", 3, 7, 0).direction is Direction.UP
     assert Passenger("x", 7, 3, 0).direction is Direction.DOWN

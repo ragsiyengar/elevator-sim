@@ -11,6 +11,7 @@ from elevator_sim import (
     Request,
     SimConfig,
     Simulation,
+    generate_requests,
     simulate_car,
 )
 
@@ -159,14 +160,14 @@ def test_fairness_knob_protects_waiting_passenger():
     # At t=50:
     # Car 0 is at floor 10 going UP to drop r0 at 15, then picking up w0 (waiting since t=0!)
     # at floor 15 going to floor 1.
-    #   - Baseline: r0 finishes at 55 (total 14), w0 finishes at 69 (total 69).
-    #   - Taking p (10 -> 18, req=50): p finishes at 58 (total 8), w0 delayed to 75 (+6).
-    #     alpha=1.0 marginal cost: 8 + (75 - 69) = 14.
-    #     alpha=2.0 marginal cost: 8^2 + (75^2 - 69^2) = 64 + 864 = 928.
+    #   - Baseline: r0 (wait 0, travel 14), w0 (boards at 55, wait 55, travel 14).
+    #   - Taking p (10 -> 18, req=50): p has wait 0, travel 8; w0 boards at 61 (wait 61, +6).
+    #     alpha=1.0 marginal cost: 8 + (61 - 55) = 14.
+    #     alpha=2.0 marginal cost: (0^2 + 8) + (61^2 - 55^2) = 8 + 696 = 704.
     # Car 1 is idle at floor 1.
-    #   - Taking p (10 -> 18, req=50): travels 1 -> 10 -> 18, finishes at 67 (total 17).
-    #     alpha=1.0 marginal cost: 17 (> 14 -> Car 0 wins for pure efficiency).
-    #     alpha=2.0 marginal cost: 17^2 = 289 (< 928 -> Car 1 wins for fairness).
+    #   - Taking p (10 -> 18, req=50): travels 1 -> 10 -> 18, boards at 59 (wait 9), arrives at 67 (travel 8).
+    #     alpha=1.0 marginal cost: 9 + 8 = 17 (> 14 -> Car 0 wins for pure efficiency).
+    #     alpha=2.0 marginal cost: 9^2 + 8 = 89 (< 704 -> Car 1 wins for fairness).
     car0 = Elevator(
         id=0, capacity=4, floor=10, direction=Direction.UP,
         riders=[Passenger("r0", source=1, dest=15, request_time=41, board_time=41)],
@@ -238,3 +239,27 @@ def test_sample_input_numbers_preserved(checked, alpha):
     sim2 = checked(Simulation(SimConfig(num_elevators=2, num_floors=60), MarginalCostScheduler(alpha), SAMPLE))
     p3_2 = sim2.passengers["passenger3"]
     assert (p3_2.wait_time, p3_2.total_time) == (43, 62)
+
+
+def test_cost_penalizes_wait_not_ride_length():
+    """alpha applies to wait time only; ride time stays linear."""
+    sched = MarginalCostScheduler(alpha=2.0)
+    long_ride = Passenger("a", source=1, dest=50, request_time=0, board_time=3, arrival_time=52)
+    short_ride = Passenger("b", source=1, dest=3, request_time=0, board_time=3, arrival_time=5)
+    # wait 3 -> 9, plus travel 49 / 2
+    assert sched._car_cost([long_ride]) == 9 + 49
+    assert sched._car_cost([short_ride]) == 9 + 2
+    # alpha=1 is plain total time (wait + travel)
+    assert MarginalCostScheduler(alpha=1.0)._car_cost([long_ride, short_ride]) == 52 + 5
+
+
+def test_higher_alpha_reduces_max_wait_under_load():
+    """End-to-end: the fairness knob should cut the worst wait in a congested up-peak."""
+    reqs = generate_requests("up_peak", 500, 60, rate=0.75, seed=0)
+    cfg = SimConfig(num_elevators=8, num_floors=60, capacity=12, dwell_time=1)
+
+    def max_wait(alpha):
+        sim = Simulation(cfg, MarginalCostScheduler(alpha=alpha), reqs).run()
+        return max(p.wait_time for p in sim.passengers.values())
+
+    assert max_wait(2.0) < max_wait(1.0)

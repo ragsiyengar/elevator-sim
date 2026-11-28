@@ -1,7 +1,7 @@
 import pytest
 
+from elevator_sim.core.simulation import Simulation
 from elevator_sim.safety import SafetyMonitor
-from elevator_sim.simulation import Simulation
 
 
 class InvariantChecker(SafetyMonitor):

@@ -12,8 +12,8 @@ from elevator_sim import (
     make_scheduler,
     parse_express_specs,
 )
-from elevator_sim.experiments import run_comparison
-from elevator_sim.viz import plot_space_time
+from elevator_sim.analytics.experiments import run_comparison
+from elevator_sim.analytics.viz import plot_space_time
 
 
 @pytest.mark.parametrize("pattern", TRAFFIC_PATTERNS)

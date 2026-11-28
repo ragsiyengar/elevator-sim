@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" aria-label="Fairness vs Efficiency Trade-Off (Up-Peak, dwell=1)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" aria-label="Fairness vs Efficiency Trade-Off (Up-Peak, dwell=1)" xmlns:c2pa="http://c2pa.org/manifest">
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1f2937; }
   .title { font-size: 16px; font-weight: 700; }
@@ -14,14 +14,14 @@
 <text x="64" y="44" class="subtitle">MarginalCostScheduler: wait-time metrics across fairness exponent alpha</text>
 <line x1="64" y1="364.0" x2="710" y2="364.0" class="grid"/>
 <text x="56" y="368.0" text-anchor="end" class="tick">0</text>
-<line x1="64" y1="297.2" x2="710" y2="297.2" class="grid"/>
-<text x="56" y="301.2" text-anchor="end" class="tick">20</text>
-<line x1="64" y1="230.4" x2="710" y2="230.4" class="grid"/>
-<text x="56" y="234.4" text-anchor="end" class="tick">40</text>
-<line x1="64" y1="163.6" x2="710" y2="163.6" class="grid"/>
-<text x="56" y="167.6" text-anchor="end" class="tick">60</text>
-<line x1="64" y1="96.8" x2="710" y2="96.8" class="grid"/>
-<text x="56" y="100.8" text-anchor="end" class="tick">80</text>
+<line x1="64" y1="288.7" x2="710" y2="288.7" class="grid"/>
+<text x="56" y="292.7" text-anchor="end" class="tick">20</text>
+<line x1="64" y1="213.3" x2="710" y2="213.3" class="grid"/>
+<text x="56" y="217.3" text-anchor="end" class="tick">40</text>
+<line x1="64" y1="138.0" x2="710" y2="138.0" class="grid"/>
+<text x="56" y="142.0" text-anchor="end" class="tick">60</text>
+<line x1="64" y1="62.6" x2="710" y2="62.6" class="grid"/>
+<text x="56" y="66.6" text-anchor="end" class="tick">80</text>
 <line x1="64.0" y1="56" x2="64.0" y2="364" class="grid"/>
 <text x="64.0" y="382" text-anchor="middle" class="tick">alpha=1</text>
 <line x1="225.5" y1="56" x2="225.5" y2="364" class="grid"/>
@@ -36,43 +36,43 @@
 <line x1="64" y1="364" x2="710" y2="364" class="axis"/>
 <text x="387.0" y="408" text-anchor="middle" class="axis-label">Fairness Exponent (alpha)</text>
 <text x="18" y="210.0" text-anchor="middle" class="axis-label" transform="rotate(-90 18 210.0)">Wait Time (ticks)</text>
-<polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="64.0,263.5 225.5,264.2 387.0,264.2 548.5,262.0 710.0,273.0"/>
-<circle cx="64.0" cy="263.5" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
-<text x="64.0" y="255.5" text-anchor="middle" class="tick">30.1</text>
-<circle cx="225.5" cy="264.2" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
-<text x="225.5" y="256.2" text-anchor="middle" class="tick">29.9</text>
-<circle cx="387.0" cy="264.2" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
-<text x="387.0" y="256.2" text-anchor="middle" class="tick">29.9</text>
-<circle cx="548.5" cy="262.0" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
-<text x="548.5" y="254.0" text-anchor="middle" class="tick">30.6</text>
-<circle cx="710.0" cy="273.0" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
-<text x="710.0" y="265.0" text-anchor="middle" class="tick">27.2</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="64.0,250.6 225.5,240.1 387.0,241.5 548.5,245.7 710.0,244.8"/>
+<circle cx="64.0" cy="250.6" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="64.0" y="242.6" text-anchor="middle" class="tick">30.1</text>
+<circle cx="225.5" cy="240.1" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="225.5" y="232.1" text-anchor="middle" class="tick">32.9</text>
+<circle cx="387.0" cy="241.5" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="387.0" y="233.5" text-anchor="middle" class="tick">32.5</text>
+<circle cx="548.5" cy="245.7" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="548.5" y="237.7" text-anchor="middle" class="tick">31.4</text>
+<circle cx="710.0" cy="244.8" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="710.0" y="236.8" text-anchor="middle" class="tick">31.6</text>
 <line x1="728" y1="72" x2="748" y2="72" stroke="#2563eb" stroke-width="2.5"/>
 <text x="754" y="76" class="legend">Mean wait</text>
-<polyline fill="none" stroke="#d97706" stroke-width="2.5" points="64.0,182.5 225.5,176.9 387.0,183.6 548.5,179.2 710.0,190.3"/>
-<circle cx="64.0" cy="182.5" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
-<text x="64.0" y="174.5" text-anchor="middle" class="tick">54.4</text>
-<circle cx="225.5" cy="176.9" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
-<text x="225.5" y="168.9" text-anchor="middle" class="tick">56.0</text>
-<circle cx="387.0" cy="183.6" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
-<text x="387.0" y="175.6" text-anchor="middle" class="tick">54.0</text>
-<circle cx="548.5" cy="179.2" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
-<text x="548.5" y="171.2" text-anchor="middle" class="tick">55.3</text>
-<circle cx="710.0" cy="190.3" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
-<text x="710.0" y="182.3" text-anchor="middle" class="tick">52.0</text>
+<polyline fill="none" stroke="#d97706" stroke-width="2.5" points="64.0,159.3 225.5,158.1 387.0,159.3 548.5,164.3 710.0,163.0"/>
+<circle cx="64.0" cy="159.3" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="64.0" y="151.3" text-anchor="middle" class="tick">54.4</text>
+<circle cx="225.5" cy="158.1" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="225.5" y="150.1" text-anchor="middle" class="tick">54.7</text>
+<circle cx="387.0" cy="159.3" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="387.0" y="151.3" text-anchor="middle" class="tick">54.3</text>
+<circle cx="548.5" cy="164.3" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="548.5" y="156.3" text-anchor="middle" class="tick">53.0</text>
+<circle cx="710.0" cy="163.0" r="4.2" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="710.0" y="155.0" text-anchor="middle" class="tick">53.4</text>
 <line x1="728" y1="96" x2="748" y2="96" stroke="#d97706" stroke-width="2.5"/>
 <text x="754" y="100" class="legend">p95 wait</text>
-<polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="64.0,120.2 225.5,107.9 387.0,134.6 548.5,96.8 710.0,89.0"/>
-<circle cx="64.0" cy="120.2" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
-<text x="64.0" y="112.2" text-anchor="middle" class="tick">73.0</text>
-<circle cx="225.5" cy="107.9" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
-<text x="225.5" y="99.9" text-anchor="middle" class="tick">76.7</text>
-<circle cx="387.0" cy="134.6" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
-<text x="387.0" y="126.6" text-anchor="middle" class="tick">68.7</text>
-<circle cx="548.5" cy="96.8" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
-<text x="548.5" y="88.8" text-anchor="middle" class="tick">80.0</text>
-<circle cx="710.0" cy="89.0" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
-<text x="710.0" y="81.0" text-anchor="middle" class="tick">82.3</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="64.0,89.0 225.5,119.1 387.0,141.7 548.5,140.5 710.0,131.7"/>
+<circle cx="64.0" cy="89.0" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="64.0" y="81.0" text-anchor="middle" class="tick">73.0</text>
+<circle cx="225.5" cy="119.1" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="225.5" y="111.1" text-anchor="middle" class="tick">65.0</text>
+<circle cx="387.0" cy="141.7" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="387.0" y="133.7" text-anchor="middle" class="tick">59.0</text>
+<circle cx="548.5" cy="140.5" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="548.5" y="132.5" text-anchor="middle" class="tick">59.3</text>
+<circle cx="710.0" cy="131.7" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="710.0" y="123.7" text-anchor="middle" class="tick">61.7</text>
 <line x1="728" y1="120" x2="748" y2="120" stroke="#dc2626" stroke-width="2.5"/>
 <text x="754" y="124" class="legend">Max wait</text>
-</svg>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiZmIyNjc1My1hYjJiLTRiOTEtOTlmMC1jNzBjNDA2YzRiNWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEOHkTvZLdLXaGw+lwES6JIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxYWZlODI2YS1kM2VmLTQ0ZjgtOTg0OC1iZDE4MjcyNjU5ZmZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo1eluJrtMFgQSeJ1foi3gAwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggfJXtZ5FWT3aB7i59LNC4crPB3+QMBhrhLGWvnmtTXKWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMa5rc17cg9156Ht9devUPQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDaiynETBUUFzNiGajRlDjohDbcLkNN4RuZaXqAAPgLzZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRZvZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmJmYjI2NzUzLWFiMmItNGI5MS05OWYwLWM3MGM0MDZjNGI1Yi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMzODY5ZWM5LThlZGEtNGU4MS05Mjg2LWUxOTNhYzE1ZTBkNHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB8le1nkVZPdoHuLn0s0Lhys8Hf5AwGGuEsZa+ea1NcpaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggICYtHw2mQAwD8N7ufvAQW1hNcNfDGQdP2qFtqHPrJJ6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggsflkv8LCq6jIYx5KBCX8tfOdXpW710GZq8HkcAFLtkR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKE77VmBoOSnNp/GnnJG7asJ6LKr4y/aEzMdgRfvvkDBtLX6p2BG45qgFHaY7ZKhVxBGjFD2/wI+sssCeOKFTzo=</c2pa:manifest></metadata></svg>

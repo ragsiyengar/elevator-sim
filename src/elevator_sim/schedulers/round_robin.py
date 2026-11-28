@@ -1,12 +1,10 @@
 """Round robin: hand passengers to cars in turn. A baseline that ignores car state."""
 
-from __future__ import annotations
-
 from typing import Sequence
 
-from ..elevator import Elevator
-from ..models import Passenger
-from .base import Scheduler
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.models import Passenger
+from elevator_sim.schedulers.base import Scheduler
 
 
 class RoundRobinScheduler(Scheduler):

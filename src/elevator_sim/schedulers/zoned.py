@@ -9,17 +9,15 @@ If no eligible car belongs to the target zone (e.g. during an outage or with exp
 restrictions), the scheduler falls back to all eligible cars.
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Sequence
 
-from ..elevator import Elevator
-from ..models import Passenger
-from .base import Scheduler
-from .marginal_cost import MarginalCostScheduler
+from elevator_sim.core.elevator import Elevator
+from elevator_sim.core.models import Passenger
+from elevator_sim.schedulers.base import Scheduler
+from elevator_sim.schedulers.marginal_cost import MarginalCostScheduler
 
 if TYPE_CHECKING:
-    from ..simulation import SimConfig
+    from elevator_sim.core.simulation import SimConfig
 
 
 class ZonedScheduler(Scheduler):

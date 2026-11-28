@@ -1,6 +1,6 @@
 # Destination-Dispatch Elevator Simulator — Build & Regeneration Specification
 
-This document is a self-contained specification sufficient for a human engineer or an AI coding agent to regenerate this entire project from scratch with identical architecture, physics, algorithms, CLI, outputs, SVG visualizations, and test guarantees.
+This document describes the project's architecture, physics, algorithms, CLI, outputs and test guarantees. It is a guide, not a byte-for-byte rebuild recipe: where it and the code or tests disagree, the code and tests are the source of truth.
 
 ---
 
@@ -26,17 +26,15 @@ scenarios/
 src/elevator_sim/
   __init__.py          # Public API re-exports + main()
   __main__.py          # python3 -m elevator_sim entry point
-  models.py            # Direction, CarMode, Request, Passenger
-  elevator.py          # Elevator car kinematics (LOOK), dwell, DRAINING, FIRE_RECALL
-  requests_io.py       # CSV load/write, validation, no-peek RequestFeed
-  simulation.py        # SimConfig, LogEvent, Simulation tick loop, simulate()
-  express.py           # --express spec parser and elevator bank builder
-  traffic.py           # Seeded Poisson traffic generators + random_requests
-  stats.py             # Percentiles, summary dict, safety stats, observations, text table
-  output.py            # positions.csv, passengers.csv, events.csv, summary.{json,txt}
-  viz.py               # Pure-stdlib SVG charts (space-time, wait CDF, fairness, pattern bars)
-  experiments.py       # Reproducible multi-seed comparison grids + comparison.md
   cli.py               # Subcommands: run, generate, compare
+  core/
+    __init__.py
+    models.py          # Direction, CarMode, DoorState, PassengerState, EventKind, Request, Passenger
+    schedule.py        # StopSchedule: ordered stop set (two heaps around the car's floor)
+    elevator.py        # Elevator car kinematics (LOOK), dwell, DRAINING, FIRE_RECALL
+    requests_io.py     # CSV load/write, validation, no-peek RequestFeed
+    express.py         # --express spec parser and elevator bank builder
+    simulation.py      # SimConfig, LogEvent, Simulation tick loop, simulate()
   schedulers/
     __init__.py        # SCHEDULERS registry + make_scheduler()
     base.py            # Abstract Scheduler interface
@@ -48,6 +46,16 @@ src/elevator_sim/
     __init__.py
     monitor.py         # Independent post-tick SafetyMonitor + SafetyViolation
     scenarios.py       # Pre-tick ScenarioRunner (breakdown, inspection, fire, coverage alarm)
+  realtime/
+    __init__.py
+    live.py            # Thread-safe MPSC LiveInputHandler, LiveRunner, TickSnapshot
+  analytics/
+    __init__.py
+    traffic.py         # Seeded Poisson traffic generators + random_requests
+    stats.py           # Percentiles, summary dict, safety stats, observations, text table
+    output.py          # positions.csv, passengers.csv, events.csv, summary.{json,txt}
+    viz.py             # Pure-stdlib SVG charts (space-time, wait CDF, fairness, pattern bars)
+    experiments.py     # Reproducible multi-seed comparison grids + comparison.md
 tests/
   conftest.py          # InvariantChecker (thin wrapper on strict SafetyMonitor) + checked fixture
   test_simulation.py
@@ -56,6 +64,8 @@ tests/
   test_safety.py
   test_traffic_express_viz.py
   test_cli.py
+  test_live.py
+  test_schedule_and_models.py
 ```
 
 ---
@@ -63,7 +73,8 @@ tests/
 ## 2. Core Data Model (`models.py`)
 
 - **`Direction(IntEnum)`:** `DOWN = -1`, `IDLE = 0`, `UP = 1`.
-- **`CarMode(Enum)`:** `NORMAL = "normal"`, `DRAINING = "draining"`, `OUT_OF_SERVICE = "out_of_service"`, `FIRE_RECALL = "fire_recall"`. Only `NORMAL` cars accept new assignments.
+- **`CarMode(StrEnum)`:** `NORMAL = "normal"`, `DRAINING = "draining"`, `OUT_OF_SERVICE = "out_of_service"`, `FIRE_RECALL = "fire_recall"`. Only `NORMAL` cars accept new assignments.
+- **`DoorState(StrEnum)`:** `CLOSED`, `OPEN`. **`PassengerState(StrEnum)`** (derived from timestamps): `WAITING`, `ASSIGNED`, `RIDING`, `DELIVERED`, `EVACUATED`. **`EventKind(StrEnum)`:** every log event type (`request`, `assign`, `board`, `alight`, `evacuate`, `wait_alarm`, `safety_violation`, `no_service`, breakdown/inspection/fire start and end, `fire_recall_complete`).
 - **`Request` (`@dataclass(frozen=True)`):** `time: int`, `id: str`, `source: int`, `dest: int`.
 - **`Passenger` (`@dataclass(eq=False)` — identity equality for safe list removal):**
   - Required: `id: str`, `source: int`, `dest: int`, `request_time: int`.
@@ -98,13 +109,13 @@ tests/
 ## 4. Single-Car Physics & LOOK Movement (`elevator.py`)
 
 ### State & Metrics
-- State: `id`, `capacity`, `floor=1`, `direction=Direction.IDLE`, `mode=CarMode.NORMAL`, `served_floors: frozenset[int] | None = None`, `recall_floor=1`, `riders: list[Passenger]`, `assigned: list[Passenger]`, `dwell_remaining=0`, `_stopped_here=False`, `_denied_ids: set[str]`.
+- State: `id`, `capacity`, `floor=1`, `direction=Direction.IDLE`, `mode=CarMode.NORMAL`, `served_floors: frozenset[int] | None = None`, `recall_floor=1`, `dwell_remaining=0`, `_stopped_here=False`, `_denied_ids: set[str]`, `door_state: DoorState`. Passengers are bucketed rather than kept in flat lists: riders by destination (`_riders_by_dest`), assigned waiters by `(source, direction)` in heaps ordered by `(request_time, id)` (`_assigned_by_source`). `riders` / `assigned` are read-only list properties built from those buckets. Stops are tracked in a `StopSchedule`.
 - Metrics: `floors_travelled`, `stops`, `passengers_served`, `max_load`, `ticks_moving`, `ticks_stopped`, `capacity_denials`.
 - `clone() -> Elevator`: lightweight copy of movement/passenger state (cloning `riders`, `assigned`, and `_denied_ids`) for fast, side-effect-free scheduler rollouts.
-- `targets() -> set[int]`: `{p.dest for p in riders} | {p.source for p in assigned}`.
-- `has_targets(direction)`: any floor `f` in `targets()` with `(f - floor) * direction > 0`.
+- `targets() -> set[int]`: active floors in the `StopSchedule` (rider destinations and assigned pickups).
+- `has_targets(direction)` / `next_stop(direction)`: nearest active stop strictly ahead in `direction`, via `StopSchedule.next_up()` / `next_down()`.
 
-### Per-Tick `step(t, dwell_time=0) -> list[tuple[str, Passenger]]`
+### Per-Tick `step(t, dwell_time=0) -> list[tuple[EventKind, Passenger]]`
 1. **`OUT_OF_SERVICE`:** Increment `p.stuck_ticks += 1` for every rider, increment `ticks_stopped += 1`, return `[]`.
 2. **`FIRE_RECALL`:** Life-safety override (clears `dwell_remaining`, `_stopped_here`, `_denied_ids`).
    - If `floor == recall_floor`: evacuate every rider (`p.evacuated = True`, `p.evacuation_time = t`, emit `("evacuate", p)`), empty `riders`, increment `stops` if anyone exited, set `direction = IDLE`, `ticks_stopped += 1`, return events.
@@ -168,10 +179,11 @@ All schedulers subclass `Scheduler` (`name: str`, `config: SimConfig | None = No
    - Constructor: `__init__(self, alpha: float = 1.0)` (rejects non-positive / NaN / infinite `alpha`).
    - Registry also registers `"fair"` preset → `MarginalCostScheduler(alpha=2.0)`.
    - **`simulate_car(car, t, *, dwell_time=0, extra_passenger=None, max_ticks=None) -> dict[str, int]`:**
-     - Pure, side-effect-free rollout: clones `car` via `car.clone()`, optionally appends `extra_passenger.clone()` to `assigned`, steps one tick at a time via `sim_car.step(cur_t, dwell_time)` from `t` until `not sim_car.has_work`, returns `{p.id: p.arrival_time}`.
+     - Pure, side-effect-free rollout: clones `car` via `car.clone()`, optionally assigns `extra_passenger.clone()`, then runs from `t` until `not sim_car.has_work`, returning `{p.id: p.arrival_time}`. While the car is `NORMAL`, doors are closed and no stop is at the current floor, it jumps straight to the next stop (adding the distance to the clock); otherwise it calls `sim_car.step(cur_t, dwell_time)` for one tick. Arrival times must match a tick-by-tick run.
      - Enforces a defensive tick cap (`max(1_000, 4 * (span + dwell_time + 1) * (len(tracked) + 2))` by default) and rejects `OUT_OF_SERVICE` cars.
    - **Cost formula:**
-     - `base_cost` = $\sum_{i \in c.\text{riders} \cup c.\text{assigned}} (\text{finish}_i - t_{\text{req},i})^\alpha$ (0 if idle; cached per tick `t` by car state + passenger IDs).
+     - Per-passenger cost from the rollout: $w_i^\alpha + r_i$, where $w_i$ = `board_time - request_time` (wait) and $r_i$ = `arrival_time - board_time` (ride). Only waiting is raised to `alpha`, so `alpha > 1` protects long waiters without favoring long trips; with `alpha = 1` the cost is total passenger time.
+     - `base_cost` = sum of that cost over $c.\text{riders} \cup c.\text{assigned}$ (0 if idle; cached per tick `t` by car state + passenger IDs).
      - `new_cost` = same sum over $c.\text{riders} \cup c.\text{assigned} \cup \{p\}$ with `extra_passenger=p`.
      - `marginal_cost = new_cost - base_cost`.
    - Short-circuit `if len(cars) == 1: return cars[0]`.
@@ -206,8 +218,8 @@ All schedulers subclass `Scheduler` (`name: str`, `config: SimConfig | None = No
   - Records `safety_violation` event on breach; raises `SafetyViolation` if `strict=True`.
 - **`ScenarioRunner(events)` (`safety/scenarios.py`):**
   - Loads JSON arrays or `{"events": [...]}` with `ScenarioEvent(type, start, end, car=None, recall_floor=1)`.
-  - `breakdown`: at `start`, requeue `car.assigned` to `sim.unassigned`, set `OUT_OF_SERVICE` (riders remain stuck until `end`); restore `NORMAL` at `end`.
-  - `inspection`: at `start`, requeue `car.assigned`, set `DRAINING` if riders aboard else `OUT_OF_SERVICE`; restore `NORMAL` at `end`.
+  - `breakdown`: at `start`, requeue `car.assigned` to `sim.unassigned`, set `OUT_OF_SERVICE` (riders remain stuck until `end`); restore `NORMAL` at `end`. Active windows are counted per car, so overlapping breakdowns on one car keep it out of service until the last one ends.
+  - `inspection`: at `start`, requeue `car.assigned`, set `DRAINING` if riders aboard else `OUT_OF_SERVICE`; restore `NORMAL` at `end` (overlapping inspections are counted per car the same way).
   - `fire`: at `start`, requeue waiting passengers on all non-broken-down cars and set `FIRE_RECALL` with `recall_floor`; track elapsed ticks until all recalled cars reach `recall_floor` with empty cabins and log `fire_recall_complete`; restore `NORMAL` at `end`.
   - Coverage alarm: after any outage starts, if any floor `1..num_floors` has no `NORMAL` car serving it, emit `LogEvent(t, "no_service", ...)`.
   - Bundle three ready-to-use JSON files under `scenarios/`: `one_car_down.json`, `inspection.json`, `fire_drill.json`.
@@ -264,9 +276,9 @@ Regeneration is complete only when all of the following pass under `pytest`:
 5. **`MarginalCostScheduler` unit tests:**
    - Zero side effects on live `Elevator` and `Passenger` objects.
    - Destination batching preferred over equidistant non-matching car (both `dwell=1` shared stop and `dwell=0` sweep alignment).
-   - Fairness knob: `alpha=2.0` avoids delaying an already-waiting passenger where `alpha=1.0` delays them for lower sum total.
+   - Fairness knob: `alpha=2.0` avoids delaying an already-waiting passenger where `alpha=1.0` delays them for lower sum total; the cost formula raises wait (not ride time) to `alpha`; and `alpha=2.0` lowers max wait vs `alpha=1.0` in a congested 500-request up-peak.
    - Capacity respect: avoids a closer full car in favor of a farther car with space.
    - `simulate_car` matches full `Simulation` arrival times exactly and enforces `max_ticks`.
 6. **`ZonedScheduler` unit tests:** contiguous band coverage, clamping, lobby/upper/inter-floor routing, intra-zone marginal-cost capacity awareness, and fallback when target zone has no eligible cars.
-7. **Safety tests:** deliberately broken teleporting/overloading cars caught in strict and lenient modes; `wait_alarm` fires once per starving passenger; `breakdown` sticks riders and reassigns waiting passengers; `inspection` drains riders with `0` stuck ticks; `fire` recall evacuates all riders nonstop within `num_floors` ticks with zero boarding during recall and resumes delivery after `end`; `no_service` alarm emitted on lone-car outage.
+7. **Safety tests:** deliberately broken teleporting/overloading cars caught in strict and lenient modes; `wait_alarm` fires once per starving passenger; `breakdown` sticks riders and reassigns waiting passengers; `inspection` drains riders with `0` stuck ticks; `fire` recall evacuates all riders nonstop within `num_floors` ticks with zero boarding during recall and resumes delivery after `end`; `no_service` alarm emitted on lone-car outage; overlapping breakdown or inspection windows on one car keep it out of service until the last window ends.
 8. **Express, traffic, viz & CLI tests:** spec parsing & rejection of invalid/unserviceable specs; seeded directional ratios for all 4 traffic patterns; SVG validity (`<svg` … `</svg>`); CLI end-to-end tests for `run`, `generate`, `compare`, `--floors 0`, `--alpha`, `--zones`, `--express`, `--scenario`, `--plot`.
