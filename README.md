@@ -77,6 +77,8 @@ Requests enter exclusively through `RequestFeed.release(t)`, so schedulers canno
 
 ## Architecture & Design
 
+See [docs/design.md](docs/design.md) for Mermaid diagrams of the package architecture, entities, tick/MPSC flow, and state lifecycles.
+
 ### Zero-Dependency Architecture & Scaling Design
 
 A core constraint of this repository is **zero runtime dependencies** (`PYTHONPATH=src python3 -m elevator_sim ...` runs out of the box on stock Python 3.12+ without sacrificing asymptotic scaling):
