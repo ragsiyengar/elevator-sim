@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>elevator-sim — Interview Prep &amp; Cloud Deployment Guide</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-page: #f5f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f8;
+      --bg-pill: #e6ecf5;
+      --border: #cfd8e6;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-text: #1d4ed8;
+
+      --pkg-ci-bg: #eef6ff;
+      --pkg-ci-bd: #93c5fd;
+      --pkg-nexus-bg: #faf5ff;
+      --pkg-nexus-bd: #d8b4fe;
+      --pkg-tf-bg: #f0fdfa;
+      --pkg-tf-bd: #5eead4;
+      --pkg-airflow-bg: #fff7ed;
+      --pkg-airflow-bd: #fdba74;
+      --pkg-k8s-bg: #f0fdf4;
+      --pkg-k8s-bd: #86efac;
+
+      --ok-bg: #dcfce7;
+      --ok-bd: #16a34a;
+      --warn-bg: #fef3c7;
+      --warn-bd: #d97706;
+      --danger-bg: #fee2e2;
+      --danger-bd: #dc2626;
+
+      --edge: #475569;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-pill: #1f2937;
+      --border: #334155;
+      --border-strong: #64748b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --accent-text: #93c5fd;
+
+      --pkg-ci-bg: #0f223d;
+      --pkg-ci-bd: #3b82f6;
+      --pkg-nexus-bg: #23153c;
+      --pkg-nexus-bd: #a855f7;
+      --pkg-tf-bg: #0d2929;
+      --pkg-tf-bd: #14b8a6;
+      --pkg-airflow-bg: #2c1810;
+      --pkg-airflow-bd: #f97316;
+      --pkg-k8s-bg: #0c291e;
+      --pkg-k8s-bd: #22c55e;
+
+      --ok-bg: #0f3121;
+      --ok-bd: #22c55e;
+      --warn-bg: #36250b;
+      --warn-bd: #f59e0b;
+      --danger-bg: #3b1219;
+      --danger-bd: #ef4444;
+
+      --edge: #94a3b8;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) {
+        --bg-page: #0b1120;
+        --bg-surface: #111827;
+        --bg-subtle: #1e293b;
+        --bg-pill: #1f2937;
+        --border: #334155;
+        --border-strong: #64748b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+
+        --accent: #60a5fa;
+        --accent-soft: #1e3a5f;
+        --accent-text: #93c5fd;
+
+        --pkg-ci-bg: #0f223d;
+        --pkg-ci-bd: #3b82f6;
+        --pkg-nexus-bg: #23153c;
+        --pkg-nexus-bd: #a855f7;
+        --pkg-tf-bg: #0d2929;
+        --pkg-tf-bd: #14b8a6;
+        --pkg-airflow-bg: #2c1810;
+        --pkg-airflow-bd: #f97316;
+        --pkg-k8s-bg: #0c291e;
+        --pkg-k8s-bd: #22c55e;
+
+        --ok-bg: #0f3121;
+        --ok-bd: #22c55e;
+        --warn-bg: #36250b;
+        --warn-bd: #f59e0b;
+        --danger-bg: #3b1219;
+        --danger-bd: #ef4444;
+
+        --edge: #94a3b8;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-subtle);
+      padding: 0.1rem 0.32rem;
+      border-radius: 4px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand .subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn, .nav-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 0.36rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .ctrl-btn:hover, .nav-link:hover {
+      background: var(--bg-subtle);
+    }
+
+    .kbd-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.08rem 0.32rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg-subtle);
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 3rem;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    body[data-view="tabs"] .panel[hidden] { display: none; }
+    body[data-view="all"] .panel[hidden] { display: block; }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .panel-header h2 {
+      margin: 0 0 0.2rem;
+      font-size: 1.22rem;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-header p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* Grid Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.95rem 1.05rem;
+    }
+
+    .card h4 {
+      margin: 0 0 0.4rem;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+    }
+
+    .card p, .card li {
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .card ul, .card ol {
+      margin: 0.4rem 0 0;
+      padding-left: 1.2rem;
+    }
+
+    .card li + li {
+      margin-top: 0.28rem;
+    }
+
+    .formula {
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.45rem 0.65rem;
+      margin: 0.5rem 0;
+      color: var(--text-primary);
+      overflow-x: auto;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    .badge-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--text-primary); }
+    .badge-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--text-primary); }
+    .badge-danger { background: var(--danger-bg); border-color: var(--danger-bd); color: var(--text-primary); }
+    .badge-accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 0.6rem 0 1rem;
+      background: var(--bg-surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 0.48rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    td.wrap {
+      white-space: normal;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.highlight-row td { background: var(--accent-soft); }
+
+    /* Callout */
+    .callout {
+      margin-top: 0.9rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+    }
+
+    .callout strong { color: var(--text-primary); }
+
+    /* Diagram Stage & Zoom */
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+
+    .zoom-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover { background: var(--bg-pill); }
+    .zoom-btn + .zoom-btn { border-left: 1px solid var(--border); }
+
+    .diagram-stage {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-page);
+      padding: 0.75rem;
+    }
+
+    .diagram-inner { transition: width 0.15s ease; }
+
+    svg.diagram {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: var(--font-sans);
+    }
+
+    .svg-title { font-size: 13px; font-weight: 700; fill: var(--text-primary); }
+    .svg-sub { font-size: 11px; fill: var(--text-secondary); }
+    .svg-mono { font-family: var(--font-mono); font-size: 10.5px; fill: var(--text-primary); }
+    .svg-mono-muted { font-family: var(--font-mono); font-size: 10px; fill: var(--text-secondary); }
+    .svg-edge-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--text-primary); }
+
+    .edge-pill {
+      fill: var(--bg-surface);
+      stroke: var(--border);
+      stroke-width: 1;
+      rx: 5;
+      ry: 5;
+    }
+
+    .cloud-stage { cursor: pointer; transition: opacity 0.15s ease; }
+    .cloud-stage:hover rect.stage-box,
+    .cloud-stage.is-selected rect.stage-box {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+    svg.has-cloud-selection .cloud-stage:not(.is-selected) { opacity: 0.38; }
+
+    /* Q&A Bank */
+    .qa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .qa-search {
+      flex: 1 1 240px;
+      max-width: 380px;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: var(--font-sans);
+    }
+
+    .qa-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 0.3rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    details.qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-page);
+      padding: 0.7rem 0.95rem;
+    }
+
+    details.qa-item[open] {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    details.qa-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.94rem;
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    details.qa-item summary::-webkit-details-marker { display: none; }
+
+    details.qa-item summary .q-left {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    details.qa-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    details.qa-item[open] summary::after { content: "−"; }
+
+    .qa-answer {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .qa-answer p { margin: 0 0 0.45rem; }
+    .qa-answer p:last-child { margin-bottom: 0; }
+
+    .qa-empty {
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .kbd-hint { display: none; }
+    }
+
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      .topbar .tabs, .topbar .controls, .zoom-group, .qa-toolbar { display: none !important; }
+      .topbar { position: static; box-shadow: none; }
+      .panel { display: block !important; box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+      .panel[hidden] { display: block !important; }
+      .diagram-inner { width: 100% !important; }
+    }
+  </style>
+</head>
+<body data-view="tabs">
+  <header class="topbar">
+    <div class="brand">
+      <h1>elevator-sim</h1>
+      <span class="subtitle">24-Hour Interview Prep &amp; Cloud Deployment Reference</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Interview Prep Sections">
+      <button class="tab-btn" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-tab="0">1. Sim &amp; MPSC Recap</button>
+      <button class="tab-btn" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" data-tab="1">2. Cloud Deployment</button>
+      <button class="tab-btn" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" data-tab="2">3. Benchmarks Cheat Sheet</button>
+      <button class="tab-btn" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" data-tab="3">4. Q&amp;A Bank (18)</button>
+    </nav>
+
+    <div class="controls">
+      <a class="nav-link" href="./design.html" title="Open interactive architecture &amp; UML diagrams">Architecture Diagrams ↗</a>
+      <button class="ctrl-btn" id="view-toggle" type="button">View: Tabs</button>
+      <button class="ctrl-btn" id="theme-toggle" type="button">Theme: Auto</button>
+      <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> or <kbd>1</kbd>–<kbd>4</kbd></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================================================================
+         TAB 1: SIMULATION WALKTHROUGH & MPSC RECAP
+         ================================================================ -->
+    <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+      <div class="panel-header">
+        <div>
+          <h2>1. Simulation Walkthrough, Observations &amp; MPSC Summary</h2>
+          <p>Everything covered in our chat recap: tick order, the sample run trace, the 3 summary observations, and the MPSC boundary.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>6-Step Discrete Tick Order (<code>core/simulation.py</code>)</h4>
+          <ol>
+            <li><strong>Pre-tick hooks</strong>: <code>ScenarioRunner</code> injects breakdowns, inspections, fire recall.</li>
+            <li><strong>Release requests</strong>: <code>RequestFeed.release(t)</code> emits only <code>time == t</code> (no-peek).</li>
+            <li><strong>Immediate assign</strong>: <code>scheduler.assign(p, eligible_cars, t)</code> picks a <code>NORMAL</code> car.</li>
+            <li><strong>Log positions</strong>: <code>position_log[t]</code> snapshots floors <em>before</em> cars move.</li>
+            <li><strong>Step each car</strong>: <code>Elevator.step(t, dwell)</code> → alight → board (same direction, oldest first, cap) → LOOK move 1 floor or dwell.</li>
+            <li><strong>Post-tick monitor</strong>: <code>SafetyMonitor</code> verifies invariants &amp; <code>--max-wait</code>.</li>
+          </ol>
+          <div class="formula">Timing rule: board at tick t, distance d, dwell=0 ⇒ arrive at t + d</div>
+        </div>
+
+        <div class="card">
+          <h4>MPSC Boundary — Brief Summary (<code>realtime/live.py</code>)</h4>
+          <ul>
+            <li><strong>MPSC = Multi-Producer, Single-Consumer.</strong></li>
+            <li><strong>Producers</strong> (kiosks, network, stdin) only touch <code>LiveInputHandler</code>, which uses one narrow <code>threading.Lock</code> for: (1) idempotency dedup, (2) <code>max_pending</code> backpressure, (3) floor/ID validation, (4) FIFO enqueue + notify.</li>
+            <li><strong>Immediate non-blocking return:</strong> callers receive <code>SubmissionResult(Future[Assignment])</code>.</li>
+            <li><strong>Single Consumer / Writer</strong> (<code>LiveRunner</code>) exclusively owns <code>Simulation</code>, <code>Elevator</code>, and <code>Scheduler</code> — drains queue via <code>release(t)</code>, runs lock-free ticks, resolves Futures, and emits immutable <code>TickSnapshot</code>s.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Sample Run Trace (<code>examples/sample_requests.csv</code> · 2 cars, 51 floors, <code>marginal_cost</code>, <code>dwell=0</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tick</th>
+              <th>Event</th>
+              <th class="wrap">Why It Happened</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num"><code>0</code></td>
+              <td><code>p1</code> (1→51) → <strong>E0</strong>; <code>p2</code> (1→37) → <strong>E1</strong></td>
+              <td class="wrap">Both cars idle at floor 1. Because <code>dwell=0</code>, adding <code>p2</code> to <code>E0</code> adds ΔC=36 (same as empty <code>E1</code>). Tie-breaker <code>(marginal_cost, load + assigned, car.id)</code> sends <code>p2</code> to <code>E1</code> (0 &lt; 1). Both board at <code>t=0</code> (wait=0).</td>
+            </tr>
+            <tr>
+              <td class="num"><code>10</code></td>
+              <td><code>p3</code> (20→1) → <strong>E1</strong></td>
+              <td class="wrap">Both cars at floor 11 heading UP. LOOK won't reverse mid-sweep with riders aboard. Rollout ΔC: <code>E0</code> finishes to 51 (t=50) → 20 (t=81) → 1 (t=100) ⇒ ΔC=90; <code>E1</code> finishes to 37 (t=36) → 20 (t=53) → 1 (t=72) ⇒ ΔC=62. <code>E1</code> wins.</td>
+            </tr>
+            <tr>
+              <td class="num"><code>36</code></td>
+              <td><code>p2</code> alights <strong>E1</strong> @ 37</td>
+              <td class="wrap"><code>E1</code> has no stops above 37, reverses DOWN toward floor 20.</td>
+            </tr>
+            <tr>
+              <td class="num"><code>50</code></td>
+              <td><code>p1</code> alights <strong>E0</strong> @ 51</td>
+              <td class="wrap"><code>E0</code> goes <code>IDLE</code> (50 moving ticks / 73 total = <strong>68% util</strong>).</td>
+            </tr>
+            <tr>
+              <td class="num"><code>53</code></td>
+              <td><code>p3</code> boards <strong>E1</strong> @ 20</td>
+              <td class="wrap"><code>wait = 53 - 10 = 43</code> ticks (26 finishing 11→37 + 17 returning 37→20).</td>
+            </tr>
+            <tr>
+              <td class="num"><code>72</code></td>
+              <td><code>p3</code> alights <strong>E1</strong> @ 1</td>
+              <td class="wrap"><code>travel = 19</code>, <code>total = 62</code>. Run ends after tick 72 ⇒ <strong>Duration = 73 ticks</strong>. <code>E1</code> moved 72/73 = <strong>99% util</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Passenger</th>
+              <th>Route</th>
+              <th class="num">Distance</th>
+              <th class="num">Wait</th>
+              <th class="num">Travel</th>
+              <th class="num">Total</th>
+              <th class="num">Slowdown (Total/Dist)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>passenger1</code></td><td>1 → 51 (E0)</td><td class="num">50</td><td class="num">0</td><td class="num">50</td><td class="num">50</td><td class="num">1.00x</td></tr>
+            <tr><td><code>passenger2</code></td><td>1 → 37 (E1)</td><td class="num">36</td><td class="num">0</td><td class="num">36</td><td class="num">36</td><td class="num">1.00x</td></tr>
+            <tr><td><code>passenger3</code></td><td>20 → 1 (E1)</td><td class="num">19</td><td class="num">43</td><td class="num">19</td><td class="num">62</td><td class="num">3.263x</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The 3 Summary Observations Explained (<code>analytics/stats.py</code>)</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>1. Long Wait Tail: median 0, p95 39</h4>
+          <div class="formula">pos = (n - 1) * q / 100<br>waits = [0, 0, 43] ⇒ p95 = 0 + 43 * 0.9 = 38.7 (≈39)</div>
+          <p>Triggered by guard <code>med_w == 0 and p95_w &gt;= 20</code> (normal trigger is <code>p95 &gt;= 3 * median</code>).</p>
+          <p><strong>Interview point:</strong> On <code>n=3</code> it's linear interpolation; at scale it detects starvation, motivating <code>--alpha 2.0</code> and <code>--max-wait</code> alarms.</p>
+        </div>
+
+        <div class="card">
+          <h4>2. Waiting 29% / Riding 71%</h4>
+          <div class="formula">sum(waits) / sum(totals) = 43 / 148 = 29.05%<br>riding = (50 + 36 + 19) / 148 = 105 / 148 = 70.95%</div>
+          <p><strong>Ratio of sums (time-weighted)</strong>, NOT mean of per-passenger ratios (which would be 23.1%).</p>
+          <p><strong>Interview point:</strong> Splits total human-ticks into dispatch/capacity delay (wait) vs. stops/dwell delay (ride).</p>
+        </div>
+
+        <div class="card">
+          <h4>3. 1.8x Direct-Ride Minimum</h4>
+          <div class="formula">mean(total_i / dist_i) = (1.00 + 1.00 + 3.263) / 3 = 1.754x (≈1.8x)</div>
+          <p><code>1.0x</code> = zero wait, zero dwell, zero intermediate stops. Overhead = <code>wait/d + (travel-d)/d</code>.</p>
+          <p><strong>Caveat:</strong> Unweighted mean across trips is sensitive to short trips (1 floor + 10s wait = <code>11x</code>), so pair with wait/total percentiles.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: CLOUD DEPLOYMENT ARCHITECTURE
+         ================================================================ -->
+    <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>2. Cloud Deployment Architecture (Expected Interview Question)</h2>
+          <p>Production workflow matching your stack: <strong>CI/CD → Nexus Internal Repo → Terraform / Kubernetes Config Manager → Airflow DAG → K8s Jobs &amp; Telemetry</strong>. Click any stage for talking points.</p>
+        </div>
+        <div class="zoom-group" data-target="zoom-cloud">
+          <button class="zoom-btn" data-zoom="out" type="button" aria-label="Zoom out">−</button>
+          <button class="zoom-btn" data-zoom="reset" type="button">100%</button>
+          <button class="zoom-btn" data-zoom="in" type="button" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+
+      <div class="diagram-stage">
+        <div class="diagram-inner" id="zoom-cloud">
+          <svg id="svg-cloud" class="diagram" viewBox="0 0 1160 540" role="img" aria-label="High-level cloud deployment diagram from CI/CD through Nexus, Terraform/K8s, Airflow, to Kubernetes execution">
+            <defs>
+              <marker id="cloud-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--edge)" />
+              </marker>
+              <marker id="cloud-arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--accent)" />
+              </marker>
+            </defs>
+
+            <!-- Top artifact pull arc: Nexus -> K8s Execution -->
+            <path d="M 352 48 L 352 20 L 1036 20 L 1036 44" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#cloud-arrow-accent)" />
+            <rect x="546" y="8" width="296" height="22" class="edge-pill" />
+            <text x="694" y="23" text-anchor="middle" class="svg-edge-label">imagePull: pinned SemVer + Git SHA from Nexus</text>
+
+            <!-- Horizontal stage arrows -->
+            <path d="M 221 172 L 251 172" fill="none" stroke="var(--edge)" stroke-width="1.8" marker-end="url(#cloud-arrow)" />
+            <path d="M 449 172 L 479 172" fill="none" stroke="var(--edge)" stroke-width="1.8" marker-end="url(#cloud-arrow)" />
+            <path d="M 677 172 L 707 172" fill="none" stroke="var(--edge)" stroke-width="1.8" marker-end="url(#cloud-arrow)" />
+            <path d="M 905 172 L 935 172" fill="none" stroke="var(--edge)" stroke-width="1.8" marker-end="url(#cloud-arrow)" />
+
+            <!-- Stage 1: CI/CD -->
+            <g class="cloud-stage" data-stage="ci" data-note="1. Source &amp; CI/CD Pipeline: Every PR/tag runs ruff/mypy and pytest (including SafetyMonitor invariant tests and MarginalCost rollout-parity tests), then builds an immutable Python wheel (.whl) and minimal Python 3.12+ container tagged with SemVer + Git SHA.">
+              <rect class="stage-box" x="27" y="48" width="194" height="248" rx="12" fill="var(--pkg-ci-bg)" stroke="var(--pkg-ci-bd)" stroke-width="1.8" />
+              <text x="124" y="74" text-anchor="middle" class="svg-title">1. CI / CD Pipeline</text>
+              <text x="124" y="92" text-anchor="middle" class="svg-mono-muted">GitHub Actions / Jenkins</text>
+              <rect x="43" y="108" width="162" height="36" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="124" y="130" text-anchor="middle" class="svg-mono">pytest + invariant suite</text>
+              <rect x="43" y="154" width="162" height="44" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="124" y="173" text-anchor="middle" class="svg-mono">Build .whl &amp; Docker</text>
+              <text x="124" y="189" text-anchor="middle" class="svg-mono-muted">tag: vX.Y.Z-&lt;sha&gt;</text>
+              <rect x="43" y="208" width="162" height="40" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="124" y="226" text-anchor="middle" class="svg-mono">SBOM / Vuln Scan</text>
+              <text x="124" y="241" text-anchor="middle" class="svg-mono-muted">zero-dep wheel</text>
+              <text x="124" y="278" text-anchor="middle" class="svg-sub">Push artifacts →</text>
+            </g>
+
+            <!-- Stage 2: Nexus Internal Repo -->
+            <g class="cloud-stage" data-stage="nexus" data-note="2. Nexus Internal Repo: Single trusted internal artifact store hosting Python wheels (internal PyPI), Docker images, and versioned scenario/config bundles. Production clusters never pull from public registries at runtime.">
+              <rect class="stage-box" x="255" y="48" width="194" height="248" rx="12" fill="var(--pkg-nexus-bg)" stroke="var(--pkg-nexus-bd)" stroke-width="1.8" />
+              <text x="352" y="74" text-anchor="middle" class="svg-title">2. Nexus Internal Repo</text>
+              <text x="352" y="92" text-anchor="middle" class="svg-mono-muted">Immutable Registry</text>
+              <rect x="271" y="108" width="162" height="40" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="352" y="126" text-anchor="middle" class="svg-mono">Internal PyPI (.whl)</text>
+              <text x="352" y="141" text-anchor="middle" class="svg-mono-muted">elevator-sim==X.Y.Z</text>
+              <rect x="271" y="158" width="162" height="40" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="352" y="176" text-anchor="middle" class="svg-mono">Docker Registry</text>
+              <text x="352" y="191" text-anchor="middle" class="svg-mono-muted">digest-pinned images</text>
+              <rect x="271" y="208" width="162" height="40" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="352" y="226" text-anchor="middle" class="svg-mono">Scenario Bundles</text>
+              <text x="352" y="241" text-anchor="middle" class="svg-mono-muted">fire_drill / configs</text>
+              <text x="352" y="278" text-anchor="middle" class="svg-sub">Version catalog →</text>
+            </g>
+
+            <!-- Stage 3: K8s / Terraform Config Manager -->
+            <g class="cloud-stage" data-stage="tfk8s" data-note="3. Terraform &amp; Kubernetes Config Manager: Terraform provisions cloud infra (VPC, K8s cluster/node pools, IAM/RBAC, object storage, Airflow); Helm/Kustomize ConfigMaps bind environment overlays (dev/stage/prod), image tags, and resource quotas.">
+              <rect class="stage-box" x="483" y="48" width="194" height="248" rx="12" fill="var(--pkg-tf-bg)" stroke="var(--pkg-tf-bd)" stroke-width="1.8" />
+              <text x="580" y="74" text-anchor="middle" class="svg-title">3. TF &amp; K8s Config Mgr</text>
+              <text x="580" y="92" text-anchor="middle" class="svg-mono-muted">Infra + Env Overlays</text>
+              <rect x="499" y="108" width="162" height="42" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="580" y="126" text-anchor="middle" class="svg-mono">Terraform Modules</text>
+              <text x="580" y="141" text-anchor="middle" class="svg-mono-muted">K8s, IAM, Storage, DAGs</text>
+              <rect x="499" y="160" width="162" height="42" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="580" y="178" text-anchor="middle" class="svg-mono">Helm / ConfigMaps</text>
+              <text x="580" y="193" text-anchor="middle" class="svg-mono-muted">dev / stage / prod vars</text>
+              <rect x="499" y="212" width="162" height="36" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="580" y="234" text-anchor="middle" class="svg-mono">Secrets &amp; RBAC</text>
+              <text x="580" y="278" text-anchor="middle" class="svg-sub">Declare runtime →</text>
+            </g>
+
+            <!-- Stage 4: Airflow DAG -->
+            <g class="cloud-stage" data-stage="airflow" data-note="4. Airflow DAG (Version Assembler &amp; Orchestrator): Resolves the exact pinned Nexus image version + scenario config + CLI flags (scheduler, alpha, seeds), validates DAG params, and launches ephemeral K8s jobs via KubernetesPodOperator with retries &amp; lineage.">
+              <rect class="stage-box" x="711" y="48" width="194" height="248" rx="12" fill="var(--pkg-airflow-bg)" stroke="var(--pkg-airflow-bd)" stroke-width="1.8" />
+              <text x="808" y="74" text-anchor="middle" class="svg-title">4. Airflow DAG</text>
+              <text x="808" y="92" text-anchor="middle" class="svg-mono-muted">Assemble &amp; Kick Off</text>
+              <rect x="727" y="108" width="162" height="44" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="808" y="126" text-anchor="middle" class="svg-mono">Assemble Versions</text>
+              <text x="808" y="142" text-anchor="middle" class="svg-mono-muted">image + config + seed</text>
+              <rect x="727" y="162" width="162" height="42" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="808" y="180" text-anchor="middle" class="svg-mono">KubernetesPodOperator</text>
+              <text x="808" y="195" text-anchor="middle" class="svg-mono-muted">fan-out sweeps / replays</text>
+              <rect x="727" y="214" width="162" height="36" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="808" y="236" text-anchor="middle" class="svg-mono">Retries · SLAs · Lineage</text>
+              <text x="808" y="278" text-anchor="middle" class="svg-sub">Dispatch pods →</text>
+            </g>
+
+            <!-- Stage 5: K8s Jobs & Telemetry -->
+            <g class="cloud-stage" data-stage="k8s" data-note="5. Kubernetes Execution &amp; Telemetry: Ephemeral K8s Job pods pull the pinned image from Nexus, run elevator-sim (run or compare), write summary.json/CSV/SVG outputs to Object Storage, and export wait_alarm / SafetyViolation metrics to monitoring.">
+              <rect class="stage-box" x="939" y="48" width="194" height="248" rx="12" fill="var(--pkg-k8s-bg)" stroke="var(--pkg-k8s-bd)" stroke-width="1.8" />
+              <text x="1036" y="74" text-anchor="middle" class="svg-title">5. K8s Jobs &amp; Outputs</text>
+              <text x="1036" y="92" text-anchor="middle" class="svg-mono-muted">Runtime &amp; Observability</text>
+              <rect x="955" y="108" width="162" height="42" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="1036" y="126" text-anchor="middle" class="svg-mono">Ephemeral K8s Pods</text>
+              <text x="1036" y="141" text-anchor="middle" class="svg-mono-muted">elevator-sim run/compare</text>
+              <rect x="955" y="160" width="162" height="42" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="1036" y="178" text-anchor="middle" class="svg-mono">Object Storage (S3/GCS)</text>
+              <text x="1036" y="193" text-anchor="middle" class="svg-mono-muted">CSV, summary.json, SVG</text>
+              <rect x="955" y="212" width="162" height="36" rx="7" fill="var(--bg-surface)" stroke="var(--border)" />
+              <text x="1036" y="234" text-anchor="middle" class="svg-mono">Metrics &amp; Wait Alarms</text>
+              <text x="1036" y="278" text-anchor="middle" class="svg-sub">Artifacts &amp; alerts</text>
+            </g>
+
+            <!-- Bottom Cross-Cutting Governance & Live/Batch Split -->
+            <rect x="27" y="330" width="1106" height="186" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.4" />
+            <text x="45" y="355" class="svg-title">Cross-Cutting Production Practices (Interview Talking Points)</text>
+
+            <g class="cloud-stage" data-stage="rollback" data-note="Reproducibility &amp; Instant Rollback: Every Airflow run records exact Nexus image digest + config version + RNG seed. Rolling back a bad scheduler release is a 1-line config/DAG version pin back to the prior Nexus tag—zero rebuild required.">
+              <rect class="stage-box" x="45" y="372" width="520" height="126" rx="10" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="63" y="398" class="svg-title">Immutable Version Pinning &amp; Instant Rollback</text>
+              <text x="63" y="422" class="svg-mono">• Zero runtime deps = tiny, reproducible Nexus wheel &amp; container</text>
+              <text x="63" y="444" class="svg-mono">• Airflow pins (image_sha, scenario_ver, seed) for deterministic replay</text>
+              <text x="63" y="466" class="svg-mono">• Rollback = repin prior Nexus version in K8s/Airflow config (no rebuild)</text>
+              <text x="63" y="486" class="svg-mono-muted">• SafetyMonitor strict=True acts as a release gate in CI &amp; nightly DAGs</text>
+            </g>
+
+            <g class="cloud-stage" data-stage="live" data-note="Batch Analytics vs. Real-Time Building Dispatch: Airflow + K8s Jobs handle offline capacity planning, nightly regression benchmarks, and incident replay. Live building dispatch deploys the same Nexus image as a long-running K8s/Edge Deployment using LiveInputHandler (MPSC) + LiveRunner, while physical safety interlocks always stay in certified on-site hardware/PLC.">
+              <rect class="stage-box" x="595" y="372" width="520" height="126" rx="10" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="613" y="398" class="svg-title">Batch Simulation (Airflow) vs. Live Dispatch (K8s / Edge)</text>
+              <text x="613" y="422" class="svg-mono">• Batch (Airflow K8sPodOperator): multi-seed sweeps, express tuning, replay</text>
+              <text x="613" y="444" class="svg-mono">• Live (K8s Deployment / Edge): LiveInputHandler MPSC + LiveRunner loop</text>
+              <text x="613" y="466" class="svg-mono">• Hard Safety Boundary: cloud software simulates/dispatches only;</text>
+              <text x="613" y="486" class="svg-mono-muted">  certified safety interlocks &amp; fire recall reside in on-site PLC hardware</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="callout" id="cloud-note">
+        <span><strong>How to pitch this in 30 seconds:</strong> "CI/CD runs our unit + <code>SafetyMonitor</code> invariant suite and publishes an immutable zero-dependency wheel and SHA-tagged container to Nexus. Terraform provisions the K8s cluster, storage, and Airflow; K8s ConfigMaps manage environment overlays. An Airflow DAG assembles the pinned Nexus version + scenario config and fires ephemeral <code>KubernetesPodOperator</code> jobs that write reproducible CSV/JSON/SVG results to object storage."</span>
+        <button class="ctrl-btn" id="cloud-clear" type="button" hidden>Reset focus</button>
+      </div>
+
+      <div class="grid-3" style="margin-top: 1rem;">
+        <div class="card">
+          <h4>Why Nexus + Zero Dependencies Shines</h4>
+          <ul>
+            <li>Python 3.12+ stdlib only ⇒ no transitive supply-chain churn or wheel compilation in prod.</li>
+            <li>Airflow pods pull strictly from internal Nexus using digest/SemVer tags.</li>
+            <li>Same artifact runs locally, in Airflow batch jobs, and in live service pods.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>How Airflow "Assembles Versions"</h4>
+          <ul>
+            <li>DAG params / Airflow Variables map environment → <code>(image_tag, scenario_bundle, scheduler, alpha)</code>.</li>
+            <li>Fan-out task mapping runs <code>traffic × scheduler × seed</code> sweeps in parallel across K8s nodes.</li>
+            <li>Stores input manifest + output metrics together for full auditability.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>If Asked: "What About Real-Time?"</h4>
+          <ul>
+            <li>Airflow is for <strong>batch/replay/benchmarking</strong>, not per-second elevator control.</li>
+            <li>For live dispatch, deploy the same Nexus image as a sticky single-writer K8s/edge pod using <code>LiveInputHandler</code> (MPSC) + <code>LiveRunner</code>.</li>
+            <li>Explicitly note: life-safety interlocks belong in certified on-site hardware, never cloud software.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: BENCHMARKS & NUMBERS CHEAT SHEET
+         ================================================================ -->
+    <section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>3. Benchmarks &amp; Empirical Numbers Cheat Sheet</h2>
+          <p>Baseline setup from <code>results/comparison.md</code>: <strong>8 cars, 60 floors, capacity 12, 500 requests/run</strong> (Poisson <code>0.75</code>/tick), averaged over 3 seeds at <code>dwell=1</code>.</p>
+        </div>
+      </div>
+
+      <h3>Schedulers × Traffic Patterns (<code>dwell=1</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pattern</th>
+              <th>Scheduler</th>
+              <th class="num">Mean Wait</th>
+              <th class="num">p95 Wait</th>
+              <th class="num">Max Wait</th>
+              <th class="num">Mean Total</th>
+              <th class="num">Full Denials</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>up_peak</code> (85% lobby→up)</td><td><code>round_robin</code></td><td class="num">58.7</td><td class="num">117.3</td><td class="num">176.7</td><td class="num">92.0</td><td class="num">1.0</td></tr>
+            <tr><td><code>up_peak</code></td><td><code>nearest</code></td><td class="num">108.1</td><td class="num">342.4</td><td class="num">544.7</td><td class="num">142.0</td><td class="num"><span class="badge badge-danger">381.7</span></td></tr>
+            <tr><td><code>up_peak</code></td><td><code>zoned</code></td><td class="num">30.6</td><td class="num">76.4</td><td class="num">108.7</td><td class="num">62.5</td><td class="num">2.3</td></tr>
+            <tr class="highlight-row"><td><code>up_peak</code></td><td><code>marginal_cost</code></td><td class="num"><strong>30.1</strong></td><td class="num">54.4</td><td class="num">73.0</td><td class="num"><strong>64.0</strong></td><td class="num"><span class="badge badge-ok">0.0</span></td></tr>
+            <tr><td><code>up_peak</code></td><td><code>marginal_cost_a2</code></td><td class="num">31.4</td><td class="num"><strong>53.0</strong></td><td class="num"><strong>59.3</strong></td><td class="num">65.6</td><td class="num">0.0</td></tr>
+
+            <tr><td><code>down_peak</code> (85% up→lobby)</td><td><code>nearest</code></td><td class="num">37.2</td><td class="num">145.2</td><td class="num">480.3</td><td class="num">70.1</td><td class="num">68.0</td></tr>
+            <tr><td><code>down_peak</code></td><td><code>zoned</code></td><td class="num">35.5</td><td class="num">88.0</td><td class="num">238.3</td><td class="num">67.5</td><td class="num">5.3</td></tr>
+            <tr class="highlight-row"><td><code>down_peak</code></td><td><code>marginal_cost_a2</code></td><td class="num"><strong>18.2</strong></td><td class="num"><strong>51.7</strong></td><td class="num"><strong>74.0</strong></td><td class="num"><strong>50.7</strong></td><td class="num">0.7</td></tr>
+
+            <tr><td><code>lunch</code> (45/45/10 mixed)</td><td><code>nearest</code></td><td class="num">29.3</td><td class="num">135.1</td><td class="num">202.3</td><td class="num">62.6</td><td class="num">35.0</td></tr>
+            <tr class="highlight-row"><td><code>lunch</code></td><td><code>marginal_cost</code></td><td class="num"><strong>12.6</strong></td><td class="num"><strong>32.4</strong></td><td class="num">66.7</td><td class="num"><strong>45.1</strong></td><td class="num">0.0</td></tr>
+
+            <tr><td><code>inter_floor</code> (uniform)</td><td><code>zoned</code></td><td class="num">39.8</td><td class="num">93.0</td><td class="num">125.7</td><td class="num">65.7</td><td class="num">0.0</td></tr>
+            <tr class="highlight-row"><td><code>inter_floor</code></td><td><code>marginal_cost_a2</code></td><td class="num"><strong>12.8</strong></td><td class="num"><strong>32.0</strong></td><td class="num"><strong>58.7</strong></td><td class="num"><strong>37.9</strong></td><td class="num">0.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3>Express Hybrid vs. Standard Bank (<code>up_peak, dwell=1</code>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bank</th>
+                  <th>Scheduler</th>
+                  <th class="num">Mean Wait</th>
+                  <th class="num">Max Wait</th>
+                  <th class="num">Denials</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>standard</code> (8 all-floor)</td><td><code>nearest</code></td><td class="num">108.1</td><td class="num">544.7</td><td class="num">381.7</td></tr>
+                <tr><td><code>standard</code></td><td><code>marginal_cost</code></td><td class="num">30.1</td><td class="num">73.0</td><td class="num">0.0</td></tr>
+                <tr class="highlight-row"><td><code>express_hybrid</code> (2 all + 3 local + 3 hi)</td><td><code>marginal_cost</code></td><td class="num"><strong>24.1</strong> (-20%)</td><td class="num"><strong>110.7</strong> (+52%)</td><td class="num">0.0</td></tr>
+                <tr><td><code>express_hybrid</code></td><td><code>marginal_cost_a2</code></td><td class="num">24.3</td><td class="num">97.3</td><td class="num">0.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3>Fairness Sweep <code>alpha</code> (<code>up_peak, dwell=1</code>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alpha (<code>wait^α + travel</code>)</th>
+                  <th class="num">Mean Wait</th>
+                  <th class="num">p95 Wait</th>
+                  <th class="num">Max Wait</th>
+                  <th class="num">Mean Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>1.0</code> (efficiency)</td><td class="num"><strong>30.1</strong></td><td class="num">54.4</td><td class="num">73.0</td><td class="num"><strong>64.0</strong></td></tr>
+                <tr><td><code>1.25</code></td><td class="num">32.9</td><td class="num">54.7</td><td class="num">65.0</td><td class="num">67.0</td></tr>
+                <tr><td><code>1.5</code></td><td class="num">32.5</td><td class="num">54.3</td><td class="num"><strong>59.0</strong></td><td class="num">66.8</td></tr>
+                <tr class="highlight-row"><td><code>2.0</code> (<code>fair</code> preset)</td><td class="num">31.4 (+4%)</td><td class="num"><strong>53.0</strong></td><td class="num">59.3 (-19%)</td><td class="num">65.6</td></tr>
+                <tr><td><code>3.0</code></td><td class="num">31.6</td><td class="num">53.4</td><td class="num">61.7</td><td class="num">65.9</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h3>Safety &amp; Resilience Scenarios (<code>lunch, dwell=1</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Scheduler</th>
+              <th class="num">Mean Wait</th>
+              <th class="num">Max Wait</th>
+              <th class="num">Reassigned</th>
+              <th class="num">Stuck</th>
+              <th class="num">Evacuated</th>
+              <th class="num">Recall Ticks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>one_car_down</code> (breakdown)</td><td><code>marginal_cost</code></td><td class="num">12.6</td><td class="num">51.0</td><td class="num">0.7</td><td class="num">2.0</td><td class="num">0.0</td><td class="num">-</td></tr>
+            <tr><td><code>inspection</code> (<code>DRAINING</code>)</td><td><code>marginal_cost</code></td><td class="num">13.1</td><td class="num">55.3</td><td class="num">0.3</td><td class="num"><span class="badge badge-ok">0.0</span></td><td class="num">0.0</td><td class="num">-</td></tr>
+            <tr><td><code>fire_drill</code> (<code>FIRE_RECALL</code>)</td><td><code>marginal_cost</code></td><td class="num">22.7</td><td class="num">150.3</td><td class="num">7.3</td><td class="num">0.0</td><td class="num">28.0</td><td class="num">42.7</td></tr>
+            <tr><td><code>fire_drill</code></td><td><code>marginal_cost_a2</code></td><td class="num">21.8</td><td class="num">145.0</td><td class="num">6.3</td><td class="num">0.0</td><td class="num">32.7</td><td class="num">41.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: INTERVIEW Q&A BANK
+         ================================================================ -->
+    <section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>4. Interview Q&amp;A Bank (Self-Quiz)</h2>
+          <p>Click any question to reveal the crisp, repo-grounded answer. Filter by topic or search keywords.</p>
+        </div>
+      </div>
+
+      <div class="qa-toolbar">
+        <input class="qa-search" id="qa-search" type="search" placeholder="Search questions &amp; answers (e.g. Nexus, heap, LOOK, alpha)..." aria-label="Search interview questions">
+        <div class="qa-filters" id="qa-filters">
+          <button class="filter-btn is-active" data-cat="all" type="button">All (18)</button>
+          <button class="filter-btn" data-cat="core" type="button">Core &amp; Math</button>
+          <button class="filter-btn" data-cat="sched" type="button">Schedulers</button>
+          <button class="filter-btn" data-cat="ds" type="button">Data Structures</button>
+          <button class="filter-btn" data-cat="mpsc" type="button">Concurrency</button>
+          <button class="filter-btn" data-cat="safety" type="button">Safety</button>
+          <button class="filter-btn" data-cat="cloud" type="button">Cloud &amp; Ops</button>
+        </div>
+        <div style="display:flex; gap:0.35rem;">
+          <button class="ctrl-btn" id="qa-expand" type="button">Expand All</button>
+          <button class="ctrl-btn" id="qa-collapse" type="button">Collapse All</button>
+        </div>
+      </div>
+
+      <div class="qa-list" id="qa-list">
+        <details class="qa-item" data-cat="core">
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q1. Why does <code>Simulation.tick()</code> log car positions <em>before</em> calling <code>car.step()</code>?</span></summary>
+          <div class="qa-answer">
+            <p><code>position_log[t]</code> records where each car <em>is</em> when the events of tick <code>t</code> (requests, assignments, boards, alights) happen—before it moves 1 floor at the end of the tick.</p>
+            <p>That gives an intuitive timing invariant: a passenger boarding at tick <code>t</code> and riding <code>d</code> floors with <code>dwell=0</code> arrives at <code>t + d</code>, and <code>SafetyMonitor</code> can directly assert that every <code>BOARD</code>/<code>ALIGHT</code>/<code>EVACUATE</code> event at tick <code>t</code> matches <code>position_log[t]</code>.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="core">
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q2. In the sample run, why did <code>passenger2</code> (1→37) go to <code>E1</code> instead of <code>E0</code>?</span></summary>
+          <div class="qa-answer">
+            <p>Because <code>dwell=0</code>, adding <code>p2</code> to <code>E0</code> (already carrying <code>p1</code> 1→51) adds zero delay to <code>p1</code>. So both <code>E0</code> and <code>E1</code> have identical <code>marginal_cost = 36</code>.</p>
+            <p><code>MarginalCostScheduler</code> breaks ties using <code>(marginal_cost, car.load + car.assigned_count, car.id)</code>, so load <code>0 &lt; 1</code> dispatches <code>p2</code> onto idle <code>E1</code> instead of piling onto <code>E0</code>.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="core">
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q3. Why is "Waiting is 29%" computed as <code>sum(waits) / sum(totals)</code> instead of averaging per-passenger wait fractions?</span></summary>
+          <div class="qa-answer">
+            <p>Ratio-of-sums measures the aggregate fraction of <strong>total passenger-ticks</strong> spent waiting vs. riding (<code>43 / 148 = 29.05%</code>). Averaging individual percentages (<code>(0 + 0 + 69.4%)/3 = 23.1%</code>) would weight a 5-tick trip equally with a 100-tick trip.</p>
+            <p>In building operations, separating system-wide wait share from ride share tells you whether the bottleneck is fleet availability/dispatch (high wait %) or excessive intermediate stops/dwell (high ride %).</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="core">
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q4. What does "1.8x direct-ride minimum" mean, and what's its main caveat?</span></summary>
+          <div class="qa-answer">
+            <p>Per-passenger slowdown (stretch) is <code>total_time / abs(dest - source)</code>. <code>1.0x</code> is the theoretical minimum (0 wait, 0 dwell, 0 detours). In the sample run, <code>(1.0 + 1.0 + 62/19) / 3 = 1.754x ≈ 1.8x</code>.</p>
+            <p><strong>Caveat:</strong> Mean slowdown is unweighted across trips, so short 1-floor trips inflate it dramatically (a 10-tick wait on a 1-floor ride is <code>11.0x</code>). Always read it alongside absolute wait/total percentiles.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="core">
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q5. How do you enforce causal "no-peek" so schedulers can't cheat?</span></summary>
+          <div class="qa-answer">
+            <p>Requests enter exclusively through <code>RequestFeed.release(t)</code> (batch) or <code>LiveInputHandler.release(t)</code> (live), which only yield requests with <code>time == t</code>. Schedulers only receive <code>(passenger, eligible_cars, t)</code> and never see the underlying CSV or future queue.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="sched">
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q6. Why does <code>NearestCarScheduler</code> collapse in <code>up_peak</code> (381.7 capacity denials)?</span></summary>
+          <div class="qa-answer">
+            <p><code>NearestCarScheduler</code> scores cars purely by direction-aware pickup ETA, ignoring capacity and downstream delays. During morning lobby rush, whichever car reaches floor 1 first gets assigned dozens of lobby passengers in a row, fills to capacity (12), and leaves the rest stranded to wait through multiple round trips.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="sched">
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q7. Why does <code>MarginalCostScheduler</code> apply <code>alpha</code> only to <code>wait</code> and not <code>travel</code>?</span></summary>
+          <div class="qa-answer">
+            <p>Cost per passenger is <code>wait^alpha + travel</code>. Keeping <code>travel</code> linear ensures long-distance trips aren't disproportionately prioritized or penalized just for riding farther, while raising <code>alpha &gt; 1</code> (e.g., <code>2.0</code>) penalizes already-long lobby waits super-linearly so no passenger starves. In our sweep, <code>alpha=2.0</code> cuts max wait by 19% (73.0 → 59.3) for just a +4% mean wait increase (30.1 → 31.4).</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="sched">
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q8. Why does <code>express_hybrid</code> cut mean wait by 20% but raise max wait by 52%?</span></summary>
+          <div class="qa-answer">
+            <p>Express partitioning lets high-rise cars skip floors <code>2–30</code>, slashing round-trip cycle times and intermediate stops (mean wait <code>30.1 → 24.1</code>). However, splitting an 8-car fleet into smaller dedicated pools (3 local, 3 high-rise, 2 all-floor) reduces car diversity per floor—so an unlucky burst or poorly aligned car creates a worse tail (max wait <code>73.0 → 110.7</code>).</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="sched">
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q9. When would you choose <code>ZonedScheduler</code> over <code>MarginalCostScheduler</code>?</span></summary>
+          <div class="qa-answer">
+            <p><code>ZonedScheduler</code> clusters contiguous destination bands per car group, which excels in pure <code>up_peak</code> (mean wait <code>30.6</code>, competitive with <code>marginal_cost</code>'s <code>30.1</code>) because cars make fewer stops and return to the lobby faster.</p>
+            <p>However, it degrades in <code>inter_floor</code> traffic (<code>39.8</code> vs <code>16.0</code>) because cross-zone trips cannot use idle cars in other zones unless a car is completely out of service. It also serves as a fast building block for regime-adaptive dispatch.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="ds">
+          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> Q10. Why zero runtime dependencies, and how does <code>StopSchedule</code> achieve O(log S) without <code>sortedcontainers</code>?</span></summary>
+          <div class="qa-answer">
+            <p>Python's stdlib lacks a balanced BST / <code>SortedSet</code>. To keep the repo runnable out-of-the-box on stock Python 3.12+ (and ultra-portable in Docker/Nexus), <code>StopSchedule</code> implements <code>next_up()</code>, <code>next_down()</code>, and <code>nearest()</code> using two <code>heapq</code> heaps (<code>_up</code> min-heap, <code>_down</code> max-heap) partitioned around a movable floor cursor, backed by a <code>_counts</code> dict for O(1) membership and lazy deletion.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="ds">
+          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> Q11. How does <code>Elevator.service_floor()</code> avoid scanning all riders and waiters at every stop?</span></summary>
+          <div class="qa-answer">
+            <p><code>Elevator</code> indexes onboard riders in <code>_riders_by_dest[floor]</code> and waiting passengers in <code>_assigned_by_source[floor][direction]</code> as min-heaps ordered by <code>(request_time, passenger_id)</code>. Servicing a floor is O(k) in the passengers actually getting off or boarding at that floor, guaranteeing oldest-first fairness under capacity constraints.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="ds">
+          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> Q12. How does <code>MarginalCostScheduler</code> keep rollout simulations fast?</span></summary>
+          <div class="qa-answer">
+            <p>Two optimizations in <code>schedulers/marginal_cost.py</code>: (1) <strong>Event-jumping</strong> in <code>_rollout()</code>—when doors are closed and the car isn't at an active stop, it jumps directly to <code>car.next_stop(direction)</code> instead of stepping floor by floor; (2) <strong>Per-tick <code>_base_cache</code></strong> keyed by car state so evaluating multiple new passengers at the same tick reuses each car's baseline rollout cost.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="mpsc">
+          <summary><span class="q-left"><span class="badge badge-accent">Concurrency</span> Q13. Explain the MPSC boundary and why you chose a single-writer loop over per-car locks.</span></summary>
+          <div class="qa-answer">
+            <p><strong>MPSC (Multi-Producer, Single-Consumer):</strong> Concurrent producer threads only touch <code>LiveInputHandler</code> (one narrow <code>threading.Lock</code>). The <code>LiveRunner</code> consumer thread exclusively owns <code>Simulation</code>, <code>Elevator</code>, and <code>Scheduler</code>.</p>
+            <p>Per-car locks would cause lock-ordering deadlocks during fleet-wide <code>MarginalCost</code> rollouts and break tick-level determinism. Single-writer makes the entire simulation loop lock-free, atomic per tick, and 100% reproducible.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="mpsc">
+          <summary><span class="q-left"><span class="badge badge-accent">Concurrency</span> Q14. How does <code>LiveInputHandler</code> handle duplicate taps, overload bursts, and bad inputs?</span></summary>
+          <div class="qa-answer">
+            <p>Atomically inside its narrow lock: (1) <strong>Idempotency key</strong> deduplication returns the existing <code>Future[Assignment]</code> without double-enqueuing; (2) <strong>Backpressure</strong> rejects with <code>RejectionReason.QUEUE_FULL</code> when pending items hit <code>max_pending</code>; (3) <strong>Validation</strong> catches malformed lines, out-of-bounds floors, <code>source == dest</code>, duplicate IDs, and express-unreachable trips, recording a <code>RejectionRecord</code> without ever crashing the sim loop.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="safety">
+          <summary><span class="q-left"><span class="badge badge-danger">Safety</span> Q15. Why keep <code>SafetyMonitor</code> decoupled from <code>Elevator</code> and <code>Scheduler</code>?</span></summary>
+          <div class="qa-answer">
+            <p>Defense in depth: <code>SafetyMonitor</code> runs independently post-tick and never trusts the scheduler or car code. In strict mode (default), it immediately raises <code>SafetyViolation</code> on shaft out-of-bounds, speed &gt; 1 floor/tick, overload, <code>OUT_OF_SERVICE</code> motion, boarding during <code>FIRE_RECALL</code>, or event-floor mismatches—plus logs one-time <code>wait_alarm</code>s if any passenger exceeds <code>--max-wait</code>.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="safety">
+          <summary><span class="q-left"><span class="badge badge-danger">Safety</span> Q16. Compare <code>breakdown</code>, <code>inspection</code>, and <code>fire</code> in how they affect riders vs. waiters.</span></summary>
+          <div class="qa-answer">
+            <p><strong>Breakdown</strong> (<code>OUT_OF_SERVICE</code>): car freezes immediately; onboard riders stay stuck (<code>stuck_ticks++</code>) until repaired; unboarded waiters are cleared and requeued to <code>sim.unassigned</code>.</p>
+            <p><strong>Inspection</strong> (<code>DRAINING</code>): if riders are aboard, car stops accepting new assignments, finishes dropping existing riders off (0 stuck riders), then transitions to <code>OUT_OF_SERVICE</code>; waiters requeue immediately.</p>
+            <p><strong>Fire</strong> (<code>FIRE_RECALL</code>): all cars drop unboarded waiters, travel nonstop to <code>recall_floor</code>, evacuate riders (<code>EVACUATED</code>), and park until all-clear.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="cloud">
+          <summary><span class="q-left"><span class="badge badge-ok">Cloud &amp; Ops</span> Q17. How would you build, version, and deploy this in production? (CI/CD → Nexus → TF/K8s → Airflow)</span></summary>
+          <div class="qa-answer">
+            <p><strong>CI/CD</strong> runs tests (unit + <code>SafetyMonitor</code> invariants) and builds a SemVer+SHA-tagged zero-dependency wheel and Docker image, publishing both plus scenario bundles to our <strong>Nexus internal repo</strong>.</p>
+            <p><strong>Terraform</strong> provisions cloud infra (K8s cluster, object storage, IAM, Airflow), while <strong>K8s ConfigMaps/Helm</strong> manage environment overlays. An <strong>Airflow DAG</strong> assembles the pinned Nexus image tag + scenario config + seed list and launches isolated K8s jobs via <code>KubernetesPodOperator</code>, storing outputs in object storage and alerting on wait alarms or safety violations. Rollback is just repinning the previous Nexus tag.</p>
+          </div>
+        </details>
+
+        <details class="qa-item" data-cat="cloud">
+          <summary><span class="q-left"><span class="badge badge-ok">Cloud &amp; Ops</span> Q18. How do batch simulation and live dispatch differ in prod, and what would you improve next?</span></summary>
+          <div class="qa-answer">
+            <p><strong>Batch vs. Live:</strong> Airflow orchestrates offline sweeps, express-bank sizing, and incident replays. Live dispatch deploys the exact same Nexus image as a long-running K8s/edge pod using <code>LiveInputHandler</code> (MPSC) + <code>LiveRunner</code>, while certified physical safety interlocks always stay in on-site PLC hardware.</p>
+            <p><strong>Next improvements:</strong> (1) Regime-adaptive dispatch (detecting up/down-peak to blend zone affinity into <code>MarginalCost</code>), (2) idle car lobby/zone staging, (3) multi-leg sky lobbies, (4) acceleration/load-dependent dwell physics.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="qa-empty" id="qa-empty" hidden>No Q&amp;A cards match your filter.</div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+      const panels = Array.from(document.querySelectorAll(".panel"));
+      const viewToggle = document.getElementById("view-toggle");
+      const themeToggle = document.getElementById("theme-toggle");
+
+      let currentTab = 0;
+      let viewMode = "tabs"; // "tabs" | "all"
+      let themePref = "auto";
+
+      try {
+        const saved = localStorage.getItem("elevator-sim-theme");
+        if (saved === "light" || saved === "dark" || saved === "auto") themePref = saved;
+      } catch (_) {}
+
+      function applyTheme() {
+        const root = document.documentElement;
+        if (themePref === "auto") {
+          root.removeAttribute("data-theme");
+          themeToggle.textContent = "Theme: Auto";
+        } else {
+          root.setAttribute("data-theme", themePref);
+          themeToggle.textContent = themePref === "dark" ? "Theme: Dark" : "Theme: Light";
+        }
+      }
+
+      themeToggle.addEventListener("click", () => {
+        themePref = themePref === "auto" ? "dark" : themePref === "dark" ? "light" : "auto";
+        try { localStorage.setItem("elevator-sim-theme", themePref); } catch (_) {}
+        applyTheme();
+      });
+      applyTheme();
+
+      function showTab(index) {
+        currentTab = (index + panels.length) % panels.length;
+        tabs.forEach((t, i) => t.setAttribute("aria-selected", String(i === currentTab)));
+        panels.forEach((p, i) => { p.hidden = i !== currentTab; });
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => {
+          showTab(idx);
+          if (viewMode === "all") panels[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      viewToggle.addEventListener("click", () => {
+        viewMode = viewMode === "tabs" ? "all" : "tabs";
+        document.body.setAttribute("data-view", viewMode);
+        viewToggle.textContent = viewMode === "tabs" ? "View: Tabs" : "View: All";
+        if (viewMode === "tabs") showTab(currentTab);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.key === "ArrowRight" && viewMode === "tabs") showTab(currentTab + 1);
+        else if (e.key === "ArrowLeft" && viewMode === "tabs") showTab(currentTab - 1);
+        else if (e.key >= "1" && e.key <= "4") {
+          const idx = Number(e.key) - 1;
+          showTab(idx);
+          if (viewMode === "all") panels[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      // Zoom controls
+      const zoomState = new Map();
+      document.querySelectorAll(".zoom-group").forEach((group) => {
+        const targetId = group.getAttribute("data-target");
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        zoomState.set(targetId, 100);
+        group.querySelectorAll(".zoom-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-zoom");
+            let pct = zoomState.get(targetId) || 100;
+            if (act === "in") pct = Math.min(180, pct + 15);
+            else if (act === "out") pct = Math.max(70, pct - 15);
+            else pct = 100;
+            zoomState.set(targetId, pct);
+            target.style.width = pct === 100 ? "" : `${pct}%`;
+          });
+        });
+      });
+
+      // Cloud deployment stage click-to-inspect
+      const svgCloud = document.getElementById("svg-cloud");
+      const cloudStages = Array.from(svgCloud.querySelectorAll(".cloud-stage"));
+      const cloudNoteText = document.getElementById("cloud-note").querySelector("span");
+      const cloudClear = document.getElementById("cloud-clear");
+      const defaultCloudNote = cloudNoteText.innerHTML;
+      let activeStage = null;
+
+      function clearCloudSelection() {
+        activeStage = null;
+        svgCloud.classList.remove("has-cloud-selection");
+        cloudStages.forEach((s) => s.classList.remove("is-selected"));
+        cloudNoteText.innerHTML = defaultCloudNote;
+        cloudClear.hidden = true;
+      }
+
+      cloudStages.forEach((stage) => {
+        stage.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const key = stage.getAttribute("data-stage");
+          if (activeStage === key) { clearCloudSelection(); return; }
+          clearCloudSelection();
+          activeStage = key;
+          svgCloud.classList.add("has-cloud-selection");
+          stage.classList.add("is-selected");
+          const note = stage.getAttribute("data-note") || "";
+          const colon = note.indexOf(":");
+          if (colon !== -1) {
+            cloudNoteText.innerHTML = `<strong>${note.slice(0, colon + 1)}</strong>${note.slice(colon + 1)}`;
+          } else {
+            cloudNoteText.textContent = note;
+          }
+          cloudClear.hidden = false;
+        });
+      });
+
+      svgCloud.addEventListener("click", clearCloudSelection);
+      cloudClear.addEventListener("click", clearCloudSelection);
+
+      // Q&A search, filter, expand/collapse
+      const qaSearch = document.getElementById("qa-search");
+      const filterBtns = Array.from(document.querySelectorAll("#qa-filters .filter-btn"));
+      const qaItems = Array.from(document.querySelectorAll("#qa-list .qa-item"));
+      const qaEmpty = document.getElementById("qa-empty");
+      const qaExpand = document.getElementById("qa-expand");
+      const qaCollapse = document.getElementById("qa-collapse");
+      let activeCat = "all";
+
+      function filterQA() {
+        const q = qaSearch.value.trim().toLowerCase();
+        let shown = 0;
+        qaItems.forEach((item) => {
+          const catOk = activeCat === "all" || item.getAttribute("data-cat") === activeCat;
+          const textOk = !q || item.textContent.toLowerCase().includes(q);
+          const visible = catOk && textOk;
+          item.hidden = !visible;
+          if (visible) shown++;
+        });
+        qaEmpty.hidden = shown > 0;
+      }
+
+      qaSearch.addEventListener("input", filterQA);
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.getAttribute("data-cat");
+          filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          filterQA();
+        });
+      });
+
+      qaExpand.addEventListener("click", () => {
+        qaItems.forEach((item) => { if (!item.hidden) item.open = true; });
+      });
+      qaCollapse.addEventListener("click", () => {
+        qaItems.forEach((item) => { item.open = false; });
+      });
+
+      showTab(0);
+    })();
+  </script>
+</body>
+</html>
