@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>elevator-sim — Interview Prep &amp; Cloud Deployment Guide</title>
+  <title>elevator-sim — Simulation Analysis &amp; Architecture Review Notes</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -481,7 +481,7 @@
     }
     svg.has-cloud-selection .cloud-stage:not(.is-selected) { opacity: 0.38; }
 
-    /* Q&A Bank */
+    /* Design Discussion Notes */
     .qa-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -613,14 +613,14 @@
   <header class="topbar">
     <div class="brand">
       <h1>elevator-sim</h1>
-      <span class="subtitle">24-Hour Interview Prep &amp; Cloud Deployment Reference</span>
+      <span class="subtitle">Simulation Analysis, Benchmarks &amp; Deployment Review Notes</span>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="Interview Prep Sections">
-      <button class="tab-btn" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-tab="0">1. Sim &amp; MPSC Recap</button>
+    <nav class="tabs" role="tablist" aria-label="Analysis and Review Sections">
+      <button class="tab-btn" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-tab="0">1. Sim &amp; MPSC Overview</button>
       <button class="tab-btn" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" data-tab="1">2. Cloud Deployment</button>
-      <button class="tab-btn" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" data-tab="2">3. Benchmarks Cheat Sheet</button>
-      <button class="tab-btn" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" data-tab="3">4. Q&amp;A Bank (18)</button>
+      <button class="tab-btn" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" data-tab="2">3. Benchmark Results</button>
+      <button class="tab-btn" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" data-tab="3">4. Design Discussion (18)</button>
     </nav>
 
     <div class="controls">
@@ -633,13 +633,13 @@
 
   <main>
     <!-- ================================================================
-         TAB 1: SIMULATION WALKTHROUGH & MPSC RECAP
+         TAB 1: SIMULATION WALKTHROUGH & MPSC OVERVIEW
          ================================================================ -->
     <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
       <div class="panel-header">
         <div>
           <h2>1. Simulation Walkthrough, Observations &amp; MPSC Summary</h2>
-          <p>Everything covered in our chat recap: tick order, the sample run trace, the 3 summary observations, and the MPSC boundary.</p>
+          <p>Tick execution order, sample run trace, summary observation breakdowns, and the MPSC ingestion boundary.</p>
         </div>
       </div>
 
@@ -765,8 +765,8 @@
     <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
       <div class="panel-header">
         <div>
-          <h2>2. Cloud Deployment Architecture (Expected Interview Question)</h2>
-          <p>Production workflow matching your stack: <strong>CI/CD → Nexus Internal Repo → Terraform / Kubernetes Config Manager → Airflow DAG → K8s Jobs &amp; Telemetry</strong>. Click any stage for talking points.</p>
+          <h2>2. Cloud Deployment Architecture</h2>
+          <p>Reference production workflow: <strong>CI/CD → Nexus Internal Repo → Terraform / Kubernetes Config Manager → Airflow DAG → K8s Jobs &amp; Telemetry</strong>. Click any stage for implementation notes.</p>
         </div>
         <div class="zoom-group" data-target="zoom-cloud">
           <button class="zoom-btn" data-zoom="out" type="button" aria-label="Zoom out">−</button>
@@ -881,7 +881,7 @@
 
             <!-- Bottom Cross-Cutting Governance & Live/Batch Split -->
             <rect x="27" y="330" width="1106" height="186" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.4" />
-            <text x="45" y="355" class="svg-title">Cross-Cutting Production Practices (Interview Talking Points)</text>
+            <text x="45" y="355" class="svg-title">Cross-Cutting Production Practices</text>
 
             <g class="cloud-stage" data-stage="rollback" data-note="Reproducibility &amp; Instant Rollback: Every Airflow run records exact Nexus image digest + config version + RNG seed. Rolling back a bad scheduler release is a 1-line config/DAG version pin back to the prior Nexus tag—zero rebuild required.">
               <rect class="stage-box" x="45" y="372" width="520" height="126" rx="10" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5" />
@@ -905,7 +905,7 @@
       </div>
 
       <div class="callout" id="cloud-note">
-        <span><strong>Quick summary:</strong> "CI/CD runs our unit + <code>SafetyMonitor</code> invariant suite and publishes an immutable zero-dependency wheel and SHA-tagged container to Nexus. Terraform provisions the K8s cluster, storage, and Airflow; K8s ConfigMaps manage environment overlays. An Airflow DAG assembles the pinned Nexus version + scenario config and fires ephemeral <code>KubernetesPodOperator</code> jobs that write reproducible CSV/JSON/SVG results to object storage."</span>
+        <span><strong>Quick summary:</strong> CI/CD runs our unit + <code>SafetyMonitor</code> invariant suite and publishes an immutable zero-dependency wheel and SHA-tagged container to Nexus. Terraform provisions the K8s cluster, storage, and Airflow; K8s ConfigMaps manage environment overlays. An Airflow DAG assembles the pinned Nexus version + scenario config and fires ephemeral <code>KubernetesPodOperator</code> jobs that write reproducible CSV/JSON/SVG results to object storage.</span>
         <button class="ctrl-btn" id="cloud-clear" type="button" hidden>Reset focus</button>
       </div>
 
@@ -927,23 +927,23 @@
           </ul>
         </div>
         <div class="card">
-          <h4>If Asked: "What About Real-Time?"</h4>
+          <h4>Batch vs. Real-Time Dispatch</h4>
           <ul>
             <li>Airflow is for <strong>batch/replay/benchmarking</strong>, not per-second elevator control.</li>
             <li>For live dispatch, deploy the same Nexus image as a sticky single-writer K8s/edge pod using <code>LiveInputHandler</code> (MPSC) + <code>LiveRunner</code>.</li>
-            <li>Explicitly note: life-safety interlocks belong in certified on-site hardware, never cloud software.</li>
+            <li>Life-safety interlocks belong in certified on-site hardware, never cloud software.</li>
           </ul>
         </div>
       </div>
     </section>
 
     <!-- ================================================================
-         TAB 3: BENCHMARKS & NUMBERS CHEAT SHEET
+         TAB 3: BENCHMARKS & EMPIRICAL RESULTS
          ================================================================ -->
     <section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
       <div class="panel-header">
         <div>
-          <h2>3. Benchmarks &amp; Empirical Numbers Cheat Sheet</h2>
+          <h2>3. Benchmarks &amp; Empirical Results</h2>
           <p>Baseline setup from <code>results/comparison.md</code>: <strong>8 cars, 60 floors, capacity 12, 500 requests/run</strong> (Poisson <code>0.75</code>/tick), averaged over 3 seeds at <code>dwell=1</code>.</p>
         </div>
       </div>
@@ -1057,18 +1057,18 @@
     </section>
 
     <!-- ================================================================
-         TAB 4: INTERVIEW Q&A BANK
+         TAB 4: DESIGN DISCUSSION & REVIEW NOTES
          ================================================================ -->
     <section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden>
       <div class="panel-header">
         <div>
-          <h2>4. Interview Q&amp;A Bank (Self-Quiz)</h2>
-          <p>Click any question to reveal the crisp, repo-grounded answer. Filter by topic or search keywords.</p>
+          <h2>4. Design Discussion &amp; Review Notes</h2>
+          <p>Key architectural questions, trade-offs, and implementation rationale. Filter by topic or search keywords.</p>
         </div>
       </div>
 
       <div class="qa-toolbar">
-        <input class="qa-search" id="qa-search" type="search" placeholder="Search questions &amp; answers (e.g. Nexus, heap, LOOK, alpha)..." aria-label="Search interview questions">
+        <input class="qa-search" id="qa-search" type="search" placeholder="Search discussion notes (e.g. Nexus, heap, LOOK, alpha)..." aria-label="Search design discussion notes">
         <div class="qa-filters" id="qa-filters">
           <button class="filter-btn is-active" data-cat="all" type="button">All (18)</button>
           <button class="filter-btn" data-cat="core" type="button">Core &amp; Math</button>
@@ -1086,7 +1086,7 @@
 
       <div class="qa-list" id="qa-list">
         <details class="qa-item" data-cat="core">
-          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q1. Why does <code>Simulation.tick()</code> log car positions <em>before</em> calling <code>car.step()</code>?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> 1. Why does <code>Simulation.tick()</code> log car positions <em>before</em> calling <code>car.step()</code>?</span></summary>
           <div class="qa-answer">
             <p><code>position_log[t]</code> records where each car <em>is</em> when the events of tick <code>t</code> (requests, assignments, boards, alights) happen—before it moves 1 floor at the end of the tick.</p>
             <p>That gives an intuitive timing invariant: a passenger boarding at tick <code>t</code> and riding <code>d</code> floors with <code>dwell=0</code> arrives at <code>t + d</code>, and <code>SafetyMonitor</code> can directly assert that every <code>BOARD</code>/<code>ALIGHT</code>/<code>EVACUATE</code> event at tick <code>t</code> matches <code>position_log[t]</code>.</p>
@@ -1094,7 +1094,7 @@
         </details>
 
         <details class="qa-item" data-cat="core">
-          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q2. In the sample run, why did <code>passenger2</code> (1→37) go to <code>E1</code> instead of <code>E0</code>?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> 2. In the sample run, why did <code>passenger2</code> (1→37) go to <code>E1</code> instead of <code>E0</code>?</span></summary>
           <div class="qa-answer">
             <p>Because <code>dwell=0</code>, adding <code>p2</code> to <code>E0</code> (already carrying <code>p1</code> 1→51) adds zero delay to <code>p1</code>. So both <code>E0</code> and <code>E1</code> have identical <code>marginal_cost = 36</code>.</p>
             <p><code>MarginalCostScheduler</code> breaks ties using <code>(marginal_cost, car.load + car.assigned_count, car.id)</code>, so load <code>0 &lt; 1</code> dispatches <code>p2</code> onto idle <code>E1</code> instead of piling onto <code>E0</code>.</p>
@@ -1102,7 +1102,7 @@
         </details>
 
         <details class="qa-item" data-cat="core">
-          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q3. Why is "Waiting is 29%" computed as <code>sum(waits) / sum(totals)</code> instead of averaging per-passenger wait fractions?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> 3. Why is "Waiting is 29%" computed as <code>sum(waits) / sum(totals)</code> instead of averaging per-passenger wait fractions?</span></summary>
           <div class="qa-answer">
             <p>Ratio-of-sums measures the aggregate fraction of <strong>total passenger-ticks</strong> spent waiting vs. riding (<code>43 / 148 = 29.05%</code>). Averaging individual percentages (<code>(0 + 0 + 69.4%)/3 = 23.1%</code>) would weight a 5-tick trip equally with a 100-tick trip.</p>
             <p>In building operations, separating system-wide wait share from ride share tells you whether the bottleneck is fleet availability/dispatch (high wait %) or excessive intermediate stops/dwell (high ride %).</p>
@@ -1110,7 +1110,7 @@
         </details>
 
         <details class="qa-item" data-cat="core">
-          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q4. What does "1.8x direct-ride minimum" mean, and what's its main caveat?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> 4. What does "1.8x direct-ride minimum" mean, and what's its main caveat?</span></summary>
           <div class="qa-answer">
             <p>Per-passenger slowdown (stretch) is <code>total_time / abs(dest - source)</code>. <code>1.0x</code> is the theoretical minimum (0 wait, 0 dwell, 0 detours). In the sample run, <code>(1.0 + 1.0 + 62/19) / 3 = 1.754x ≈ 1.8x</code>.</p>
             <p><strong>Caveat:</strong> Mean slowdown is unweighted across trips, so short 1-floor trips inflate it dramatically (a 10-tick wait on a 1-floor ride is <code>11.0x</code>). Always read it alongside absolute wait/total percentiles.</p>
@@ -1118,35 +1118,35 @@
         </details>
 
         <details class="qa-item" data-cat="core">
-          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> Q5. How do you enforce causal "no-peek" so schedulers can't cheat?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-accent">Core &amp; Math</span> 5. How is causal "no-peek" enforced so schedulers cannot inspect future requests?</span></summary>
           <div class="qa-answer">
             <p>Requests enter exclusively through <code>RequestFeed.release(t)</code> (batch) or <code>LiveInputHandler.release(t)</code> (live), which only yield requests with <code>time == t</code>. Schedulers only receive <code>(passenger, eligible_cars, t)</code> and never see the underlying CSV or future queue.</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="sched">
-          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q6. Why does <code>NearestCarScheduler</code> collapse in <code>up_peak</code> (381.7 capacity denials)?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> 6. Why does <code>NearestCarScheduler</code> collapse in <code>up_peak</code> (381.7 capacity denials)?</span></summary>
           <div class="qa-answer">
             <p><code>NearestCarScheduler</code> scores cars purely by direction-aware pickup ETA, ignoring capacity and downstream delays. During morning lobby rush, whichever car reaches floor 1 first gets assigned dozens of lobby passengers in a row, fills to capacity (12), and leaves the rest stranded to wait through multiple round trips.</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="sched">
-          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q7. Why does <code>MarginalCostScheduler</code> apply <code>alpha</code> only to <code>wait</code> and not <code>travel</code>?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> 7. Why does <code>MarginalCostScheduler</code> apply <code>alpha</code> only to <code>wait</code> and not <code>travel</code>?</span></summary>
           <div class="qa-answer">
             <p>Cost per passenger is <code>wait^alpha + travel</code>. Keeping <code>travel</code> linear ensures long-distance trips aren't disproportionately prioritized or penalized just for riding farther, while raising <code>alpha &gt; 1</code> (e.g., <code>2.0</code>) penalizes already-long lobby waits super-linearly so no passenger starves. In our sweep, <code>alpha=2.0</code> cuts max wait by 19% (73.0 → 59.3) for just a +4% mean wait increase (30.1 → 31.4).</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="sched">
-          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q8. Why does <code>express_hybrid</code> cut mean wait by 20% but raise max wait by 52%?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> 8. Why does <code>express_hybrid</code> cut mean wait by 20% but raise max wait by 52%?</span></summary>
           <div class="qa-answer">
             <p>Express partitioning lets high-rise cars skip floors <code>2–30</code>, slashing round-trip cycle times and intermediate stops (mean wait <code>30.1 → 24.1</code>). However, splitting an 8-car fleet into smaller dedicated pools (3 local, 3 high-rise, 2 all-floor) reduces car diversity per floor—so an unlucky burst or poorly aligned car creates a worse tail (max wait <code>73.0 → 110.7</code>).</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="sched">
-          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> Q9. When would you choose <code>ZonedScheduler</code> over <code>MarginalCostScheduler</code>?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-warn">Schedulers</span> 9. When is <code>ZonedScheduler</code> preferable to <code>MarginalCostScheduler</code>?</span></summary>
           <div class="qa-answer">
             <p><code>ZonedScheduler</code> clusters contiguous destination bands per car group, which excels in pure <code>up_peak</code> (mean wait <code>30.6</code>, competitive with <code>marginal_cost</code>'s <code>30.1</code>) because cars make fewer stops and return to the lobby faster.</p>
             <p>However, it degrades in <code>inter_floor</code> traffic (<code>39.8</code> vs <code>16.0</code>) because cross-zone trips cannot use idle cars in other zones unless a car is completely out of service. It also serves as a fast building block for regime-adaptive dispatch.</p>
@@ -1154,28 +1154,28 @@
         </details>
 
         <details class="qa-item" data-cat="ds">
-          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> Q10. Why zero runtime dependencies, and how does <code>StopSchedule</code> achieve O(log S) without <code>sortedcontainers</code>?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> 10. Why zero runtime dependencies, and how does <code>StopSchedule</code> achieve O(log S) without <code>sortedcontainers</code>?</span></summary>
           <div class="qa-answer">
             <p>Python's stdlib lacks a balanced BST / <code>SortedSet</code>. To keep the repo runnable out-of-the-box on stock Python 3.12+ (and ultra-portable in Docker/Nexus), <code>StopSchedule</code> implements <code>next_up()</code>, <code>next_down()</code>, and <code>nearest()</code> using two <code>heapq</code> heaps (<code>_up</code> min-heap, <code>_down</code> max-heap) partitioned around a movable floor cursor, backed by a <code>_counts</code> dict for O(1) membership and lazy deletion.</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="ds">
-          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> Q11. How does <code>Elevator.service_floor()</code> avoid scanning all riders and waiters at every stop?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> 11. How does <code>Elevator.service_floor()</code> avoid scanning all riders and waiters at every stop?</span></summary>
           <div class="qa-answer">
             <p><code>Elevator</code> indexes onboard riders in <code>_riders_by_dest[floor]</code> and waiting passengers in <code>_assigned_by_source[floor][direction]</code> as min-heaps ordered by <code>(request_time, passenger_id)</code>. Servicing a floor is O(k) in the passengers actually getting off or boarding at that floor, guaranteeing oldest-first fairness under capacity constraints.</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="ds">
-          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> Q12. How does <code>MarginalCostScheduler</code> keep rollout simulations fast?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-ok">Data Structures</span> 12. How does <code>MarginalCostScheduler</code> keep rollout simulations fast?</span></summary>
           <div class="qa-answer">
             <p>Two optimizations in <code>schedulers/marginal_cost.py</code>: (1) <strong>Event-jumping</strong> in <code>_rollout()</code>—when doors are closed and the car isn't at an active stop, it jumps directly to <code>car.next_stop(direction)</code> instead of stepping floor by floor; (2) <strong>Per-tick <code>_base_cache</code></strong> keyed by car state so evaluating multiple new passengers at the same tick reuses each car's baseline rollout cost.</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="mpsc">
-          <summary><span class="q-left"><span class="badge badge-accent">Concurrency</span> Q13. Explain the MPSC boundary and why you chose a single-writer loop over per-car locks.</span></summary>
+          <summary><span class="q-left"><span class="badge badge-accent">Concurrency</span> 13. Why use an MPSC boundary and single-writer loop instead of per-car locks?</span></summary>
           <div class="qa-answer">
             <p><strong>MPSC (Multi-Producer, Single-Consumer):</strong> Concurrent producer threads only touch <code>LiveInputHandler</code> (one narrow <code>threading.Lock</code>). The <code>LiveRunner</code> consumer thread exclusively owns <code>Simulation</code>, <code>Elevator</code>, and <code>Scheduler</code>.</p>
             <p>Per-car locks would cause lock-ordering deadlocks during fleet-wide <code>MarginalCost</code> rollouts and break tick-level determinism. Single-writer makes the entire simulation loop lock-free, atomic per tick, and 100% reproducible.</p>
@@ -1183,21 +1183,21 @@
         </details>
 
         <details class="qa-item" data-cat="mpsc">
-          <summary><span class="q-left"><span class="badge badge-accent">Concurrency</span> Q14. How does <code>LiveInputHandler</code> handle duplicate taps, overload bursts, and bad inputs?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-accent">Concurrency</span> 14. How does <code>LiveInputHandler</code> handle duplicate taps, overload bursts, and bad inputs?</span></summary>
           <div class="qa-answer">
             <p>Atomically inside its narrow lock: (1) <strong>Idempotency key</strong> deduplication returns the existing <code>Future[Assignment]</code> without double-enqueuing; (2) <strong>Backpressure</strong> rejects with <code>RejectionReason.QUEUE_FULL</code> when pending items hit <code>max_pending</code>; (3) <strong>Validation</strong> catches malformed lines, out-of-bounds floors, <code>source == dest</code>, duplicate IDs, and express-unreachable trips, recording a <code>RejectionRecord</code> without ever crashing the sim loop.</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="safety">
-          <summary><span class="q-left"><span class="badge badge-danger">Safety</span> Q15. Why keep <code>SafetyMonitor</code> decoupled from <code>Elevator</code> and <code>Scheduler</code>?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-danger">Safety</span> 15. Why keep <code>SafetyMonitor</code> decoupled from <code>Elevator</code> and <code>Scheduler</code>?</span></summary>
           <div class="qa-answer">
             <p>Defense in depth: <code>SafetyMonitor</code> runs independently post-tick and never trusts the scheduler or car code. In strict mode (default), it immediately raises <code>SafetyViolation</code> on shaft out-of-bounds, speed &gt; 1 floor/tick, overload, <code>OUT_OF_SERVICE</code> motion, boarding during <code>FIRE_RECALL</code>, or event-floor mismatches—plus logs one-time <code>wait_alarm</code>s if any passenger exceeds <code>--max-wait</code>.</p>
           </div>
         </details>
 
         <details class="qa-item" data-cat="safety">
-          <summary><span class="q-left"><span class="badge badge-danger">Safety</span> Q16. Compare <code>breakdown</code>, <code>inspection</code>, and <code>fire</code> in how they affect riders vs. waiters.</span></summary>
+          <summary><span class="q-left"><span class="badge badge-danger">Safety</span> 16. Compare <code>breakdown</code>, <code>inspection</code>, and <code>fire</code> in how they affect riders vs. waiters.</span></summary>
           <div class="qa-answer">
             <p><strong>Breakdown</strong> (<code>OUT_OF_SERVICE</code>): car freezes immediately; onboard riders stay stuck (<code>stuck_ticks++</code>) until repaired; unboarded waiters are cleared and requeued to <code>sim.unassigned</code>.</p>
             <p><strong>Inspection</strong> (<code>DRAINING</code>): if riders are aboard, car stops accepting new assignments, finishes dropping existing riders off (0 stuck riders), then transitions to <code>OUT_OF_SERVICE</code>; waiters requeue immediately.</p>
@@ -1206,7 +1206,7 @@
         </details>
 
         <details class="qa-item" data-cat="cloud">
-          <summary><span class="q-left"><span class="badge badge-ok">Cloud &amp; Ops</span> Q17. How would you build, version, and deploy this in production? (CI/CD → Nexus → TF/K8s → Airflow)</span></summary>
+          <summary><span class="q-left"><span class="badge badge-ok">Cloud &amp; Ops</span> 17. How is the package built, versioned, and deployed in production? (CI/CD → Nexus → TF/K8s → Airflow)</span></summary>
           <div class="qa-answer">
             <p><strong>CI/CD</strong> runs tests (unit + <code>SafetyMonitor</code> invariants) and builds a SemVer+SHA-tagged zero-dependency wheel and Docker image, publishing both plus scenario bundles to our <strong>Nexus internal repo</strong>.</p>
             <p><strong>Terraform</strong> provisions cloud infra (K8s cluster, object storage, IAM, Airflow), while <strong>K8s ConfigMaps/Helm</strong> manage environment overlays. An <strong>Airflow DAG</strong> assembles the pinned Nexus image tag + scenario config + seed list and launches isolated K8s jobs via <code>KubernetesPodOperator</code>, storing outputs in object storage and alerting on wait alarms or safety violations. Rollback is just repinning the previous Nexus tag.</p>
@@ -1214,7 +1214,7 @@
         </details>
 
         <details class="qa-item" data-cat="cloud">
-          <summary><span class="q-left"><span class="badge badge-ok">Cloud &amp; Ops</span> Q18. How do batch simulation and live dispatch differ in prod, and what would you improve next?</span></summary>
+          <summary><span class="q-left"><span class="badge badge-ok">Cloud &amp; Ops</span> 18. How do batch simulation and live dispatch differ in production, and what are the next improvements?</span></summary>
           <div class="qa-answer">
             <p><strong>Batch vs. Live:</strong> Airflow orchestrates offline sweeps, express-bank sizing, and incident replays. Live dispatch deploys the exact same Nexus image as a long-running K8s/edge pod using <code>LiveInputHandler</code> (MPSC) + <code>LiveRunner</code>, while certified physical safety interlocks always stay in on-site PLC hardware.</p>
             <p><strong>Next improvements:</strong> (1) Regime-adaptive dispatch (detecting up/down-peak to blend zone affinity into <code>MarginalCost</code>), (2) idle car lobby/zone staging, (3) multi-leg sky lobbies, (4) acceleration/load-dependent dwell physics.</p>
@@ -1222,7 +1222,7 @@
         </details>
       </div>
 
-      <div class="qa-empty" id="qa-empty" hidden>No Q&amp;A cards match your filter.</div>
+      <div class="qa-empty" id="qa-empty" hidden>No discussion notes match your filter.</div>
     </section>
   </main>
 
@@ -1352,7 +1352,7 @@
       svgCloud.addEventListener("click", clearCloudSelection);
       cloudClear.addEventListener("click", clearCloudSelection);
 
-      // Q&A search, filter, expand/collapse
+      // Discussion notes search, filter, expand/collapse
       const qaSearch = document.getElementById("qa-search");
       const filterBtns = Array.from(document.querySelectorAll("#qa-filters .filter-btn"));
       const qaItems = Array.from(document.querySelectorAll("#qa-list .qa-item"));
