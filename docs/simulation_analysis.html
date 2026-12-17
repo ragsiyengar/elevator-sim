@@ -740,14 +740,14 @@
           <h4>1. Long Wait Tail: median 0, p95 39</h4>
           <div class="formula">pos = (n - 1) * q / 100<br>waits = [0, 0, 43] ⇒ p95 = 0 + 43 * 0.9 = 38.7 (≈39)</div>
           <p>Triggered by guard <code>med_w == 0 and p95_w &gt;= 20</code> (normal trigger is <code>p95 &gt;= 3 * median</code>).</p>
-          <p><strong>Interview point:</strong> On <code>n=3</code> it's linear interpolation; at scale it detects starvation, motivating <code>--alpha 2.0</code> and <code>--max-wait</code> alarms.</p>
+          <p><strong>Note:</strong> On <code>n=3</code> it's linear interpolation; at scale it detects starvation, motivating <code>--alpha 2.0</code> and <code>--max-wait</code> alarms.</p>
         </div>
 
         <div class="card">
           <h4>2. Waiting 29% / Riding 71%</h4>
           <div class="formula">sum(waits) / sum(totals) = 43 / 148 = 29.05%<br>riding = (50 + 36 + 19) / 148 = 105 / 148 = 70.95%</div>
           <p><strong>Ratio of sums (time-weighted)</strong>, NOT mean of per-passenger ratios (which would be 23.1%).</p>
-          <p><strong>Interview point:</strong> Splits total human-ticks into dispatch/capacity delay (wait) vs. stops/dwell delay (ride).</p>
+          <p><strong>Note:</strong> Splits total human-ticks into dispatch/capacity delay (wait) vs. stops/dwell delay (ride).</p>
         </div>
 
         <div class="card">
