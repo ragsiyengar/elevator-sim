@@ -186,9 +186,9 @@ Results from [`results/comparison.md`](results/comparison.md): 8 cars, 60 floors
 
 ---
 
-## Time Spent
+## Time Spent & Tooling
 
-~6–7 hours covering architecture, core simulation & invariant testing, five dispatch schedulers, express banks, safety/fault scenarios, reproducible benchmarking/SVG charts, and documentation.
+~6–7 hours covering architecture, core simulation & invariant testing, five dispatch schedulers, express banks, safety/fault scenarios, reproducible benchmarking/SVG charts, and documentation. Built with **Antigravity** and **Gemini 4 Neon**.
 
 ---
 
